@@ -446,7 +446,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1625`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1634`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);
@@ -734,7 +734,7 @@ function ago(t){ const d=(Date.now()-t)/1000; if(d<60) return '방금'; if(d<360
 const REPORT_HIDE=5, MAXLEN=30000;
 const ADJ=['조용한','부지런한','느긋한','씩씩한','상냥한','수줍은','명랑한','든든한','재빠른','꼼꼼한','유쾌한','차분한','용감한','다정한','엉뚱한','성실한','반짝이는','포근한','당찬','슬기로운'];
 const ANI=['고라니','너구리','수달','다람쥐','참새','두더지','고양이','강아지','부엉이','거북이','판다','펭귄','토끼','여우','곰','오리','해달','올빼미','고슴도치','코알라'];
-function myNick(){ let n=LS.get('nick',''); if(!n){ const a=new Uint8Array(3); crypto.getRandomValues(a); n=`${ADJ[a[0]%ADJ.length]} ${ANI[a[1]%ANI.length]} ${10+a[2]%90}`; LS.set('nick',n);} return n; }
+function myNick(){ if(OPS) return '페이지 운영자'; let n=LS.get('nick',''); if(!n){ const a=new Uint8Array(3); crypto.getRandomValues(a); n=`${ADJ[a[0]%ADJ.length]} ${ANI[a[1]%ANI.length]} ${10+a[2]%90}`; LS.set('nick',n);} return n; }
 function myDev(){ let d=LS.get('dev',''); if(!d){ d=rid(12); LS.set('dev',d);} return d; }
 // 도배 방지(아주 느슨하게): 10분에 100번, 같은 글은 1시간 안에 다시 못 보냄
 function sendBlock(text){ const now=Date.now(); const s=LS.get('sends',[]).filter(t=>now-t<600000); if(s.length>=100) return '10분 동안 너무 많이 보냈어요. 조금 뒤에 다시 보내 주세요.';
@@ -942,7 +942,8 @@ document.body.classList.toggle('mini',!BIG); document.body.classList.toggle('big
 // ---- 분류 상태(기억). 켤 때마다 대분류 열 펼침·소분류 열 안 보임 ----
 const U=Object.assign({sel:[],subs:{},all:{},fuel:null,every:false,lastFuel:null},LSG('cat')||{}); U.cur=null; U.open=true;
 // 처음(분류 기록 없음): 지금 본 사이트처럼 '주유·충전'+유종으로 시작(예전 사용자가 빈 지도 안 보게, 2026-11-14 A안)
-if(!LSG('cat')){ const sp=LSG('pref'), f=sp&&['B027','D047','K015'].includes(sp.fuel)?sp.fuel:'B027'; U.sel=[GAS]; U.fuel=f; U.lastFuel=f; }
+// 첫 화면(2026-12-04): 예전에 주유소 지도를 쓰던 사람(pref 있음)은 주유·충전 그대로, 처음 온 사람은 '전체'
+if(!LSG('cat')){ const sp=LSG('pref'); if(sp){ const f=['B027','D047','K015'].includes(sp.fuel)?sp.fuel:'B027'; U.sel=[GAS]; U.fuel=f; U.lastFuel=f; } else U.every=true; }
 // 저장값이 깨졌어도 멈추지 않게(없는 유종 버림)
 if(!FUELS.some(f=>f[0]===U.fuel)) U.fuel=null; if(!FUELS.some(f=>f[0]===U.lastFuel)) U.lastFuel=null;
 if(!Array.isArray(U.sel)) U.sel=[]; if(!U.subs||typeof U.subs!=='object') U.subs={}; if(!U.all||typeof U.all!=='object') U.all={};
