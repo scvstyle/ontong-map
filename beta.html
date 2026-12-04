@@ -445,7 +445,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1552`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1554`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);
@@ -1324,7 +1324,6 @@ fetch('odt/meta.json?t='+Math.floor(Date.now()/3600000)).then(r=>r.json()).then(
   ensure(wantG()).then(refresh); }).catch(()=>{});
 addEventListener('resize',fit);
 draw(); window.__ac={U,saveU};   // 시험용
-})();
 
 // ---- 다른 업종 제보(2026-12-04): 주유소와 같은 방식. 가장 최근 제보가 이김, 자료와 어긋나면 '확인 필요' ----
 let REP_O=window.REP_O0||{};
@@ -1348,6 +1347,8 @@ function odtSend(r,res,ops,dlgSec){ const key='vote:o:'+r.n+'|'+r.a, msg=documen
     if(msg) msg.textContent=ops?'자료대로 되돌렸어요.':'고마워요! 확인 필요로 옮기고 운영자에게 알렸어요.';
     const t=new Date(); REP_O[r.n+'|'+r.a]={res,ts:`${t.getMonth()+1}/${t.getDate()}`}; applyRepRow(r); VER++; drawOdt(); })
    .catch(()=>{ if(msg) msg.textContent='보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'; bs.forEach(b=>b.disabled=false); }); }
+
+})();
 </script>
 </body>
 </html>
