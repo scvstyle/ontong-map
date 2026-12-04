@@ -307,6 +307,9 @@ body.big .bi{height:33px;font-size:13.5px} body.big .bsc{max-height:197px}
 /* 대분류 '전체' · '전체' 켜진 동안 기억된 대분류는 흐리게 */
 .gb.all{font-weight:700}
 .gb.mem{opacity:.42}
+
+/* 핀·묶음에서 시작한 끌기를 브라우저가 가로채지 않게(dragPan이 지도를 옮김) */
+.mcw,.mp,.mg{touch-action:none}
 </style>
 </head>
 <body>
@@ -446,7 +449,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1924`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1926`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);
@@ -1103,7 +1106,9 @@ const MERGE=44, HALO=46, FAR=260, SL=12;   // 묶음 퍼짐 상한, 범위 원 �
 let OV=[], openSt=null, cardOv=null, cardPin=null;
 function area(){ const m=document.getElementById('map'), mw=document.querySelector('.mapwrap').getBoundingClientRect(), pa=document.getElementById('panel').getBoundingClientRect();
   return {W:m.clientWidth, top:0, bot:innerWidth<=820?Math.min(mw.height,pa.top-mw.top):mw.height}; }
-const put=(r,el,z,click)=>{ const o=new K.CustomOverlay({position:new K.LatLng(r.y,r.x),content:el,xAnchor:.5,yAnchor:.5,zIndex:z,clickable:!!click}); o.setMap(map); OV.push(o); return o; };
+// 가게 핀·묶음 위에서 손가락을 대고 끌어도 지도가 움직이게(주유소 상호와 같은 dragPan). 끌기가 끝나면 다시 그림
+const dragOv=el=>{ const after=()=>{ if(dragging) setTimeout(()=>{ if(!dragging) drawOdt(); },60); }; el.addEventListener('pointerup',after); el.addEventListener('pointercancel',after); dragPan(el); };
+const put=(r,el,z,click)=>{ if(click) dragOv(el); const o=new K.CustomOverlay({position:new K.LatLng(r.y,r.x),content:el,xAnchor:.5,yAnchor:.5,zIndex:z,clickable:!!click}); o.setMap(map); OV.push(o); return o; };
 function clearOv(){ closeStack(); OV.forEach(o=>o.setMap(null)); OV=[]; }
 const pinHTML=(icon,st,n,lab,name,sub)=>`<div class="pc">${ic(icon)}${n>1?`<em>${n}</em>`:''}</div>`+(lab?`<div class="pl pl-${lab}"><b>${e(name)}</b>${sub?`<small>${e(sub)}</small>`:''}</div>`:'');
 function closeStack(){ if(openSt){ if(openSt.host) openSt.host.style.zIndex=openSt.z; openSt.st.remove(); openSt.el.classList.remove('open'); const pl=openSt.el.querySelector('.pl'); if(pl) pl.style.display=''; openSt=null; } }
