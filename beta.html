@@ -136,7 +136,7 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
   .card{position:relative;white-space:normal;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:14px 16px 12px;width:300px;font-size:13px;line-height:1.45;transform:translateY(-17px)}
   .card:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
   .card h3{margin:2px 22px 4px 0;font-size:15.5px}
-  .card .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:18px;color:#999;cursor:pointer}
+  .card .x{position:absolute;right:2px;top:0;width:40px;height:40px;border:0;background:none;font-size:20px;color:#999;cursor:pointer;z-index:2}
   .card .row{color:var(--sub);margin:2px 0}
   .card .why{background:var(--chk-soft);color:#8a5a00;border-radius:8px;padding:6px 8px;margin:8px 0 4px;font-size:12.5px;word-break:keep-all;overflow-wrap:anywhere}
   .card .why details{margin:3px 0 0;color:#8a5a00;font-size:11.5px} .card .why summary{cursor:pointer;opacity:.8}
@@ -446,7 +446,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1634`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1655`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);
@@ -596,9 +596,10 @@ document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.i
 (()=>{ let t=null; const re=()=>{ clearTimeout(t); t=setTimeout(()=>{ if(document.querySelector('.card')) fitCard(); },250); }; addEventListener('resize',re); if(window.visualViewport) visualViewport.addEventListener('resize',re); })();
 function fitCard(){ const c=document.querySelector('.card'); if(!c||!map.panBy) return;
   const r=c.getBoundingClientRect(), mw=document.querySelector('.mapwrap').getBoundingClientRect();
-  const top=Math.max(document.querySelector('.bar').getBoundingClientRect().bottom, document.querySelector('.status').getBoundingClientRect().bottom)+8; let bot=mw.bottom-8;
+  const cb=document.querySelector('.cbtn:not([hidden])');   // '분류 선택' 버튼 아래부터
+  const top=Math.max(document.querySelector('.bar').getBoundingClientRect().bottom, document.querySelector('.status').getBoundingClientRect().bottom, cb?cb.getBoundingClientRect().bottom:0)+8; let bot=mw.bottom-8;
   if(innerWidth<=820) bot=Math.min(bot, document.getElementById('panel').getBoundingClientRect().top-8);
-  let dx=0, dy=0; if(r.top<top) dy=r.top-top; else if(r.bottom>bot) dy=r.bottom-bot;
+  let dx=0, dy=0; if(r.top<top||r.height>bot-top) dy=r.top-top; else if(r.bottom>bot) dy=r.bottom-bot;   // 카드가 공간보다 크면 위(상호·닫기)를 우선 보이게
   if(r.left<mw.left+8) dx=r.left-mw.left-8; else if(r.right>mw.right-8) dx=r.right-mw.right+8;
   if(dx||dy) map.panBy(dx,dy); }
 function infoHtml(){ return `<b>온통대전 캐시백 정보를 모은 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요.<br>가맹점 자료 기준 2026-11-18${PU?` · 가격: 오피넷 ${esc(when(PU))}`:''}${FORM?`<br><a href="${reportUrl()}" target="_blank" rel="noopener">정보 제보하기</a>`:''}`; }
@@ -1043,6 +1044,8 @@ function mask(c){ const more=c.scrollTop+c.clientHeight<c.scrollHeight-2; c.clas
     m.addEventListener('click',ev=>{ ev.stopPropagation(); c.scrollBy({top:Math.max(80,c.clientHeight*.6),behavior:'smooth'}); }); cats.appendChild(m); }
   m.hidden=!more||c.hidden; if(!m.hidden){ m.style.left=(c.offsetLeft+c.offsetWidth/2-13)+'px'; m.style.top=(c.offsetTop+c.clientHeight-20)+'px'; } }
 document.querySelectorAll('.ccol').forEach(c=>c.addEventListener('scroll',()=>mask(c),{passive:true}));
+// 아래 목록 창을 올리고 내릴 때도 분류 열 높이를 다시 맞춰요(열 아래쪽이 목록에 가려 못 누르던 것)
+(()=>{ const pa=document.getElementById('panel'); if(!pa) return; let t=null; const re=()=>{ clearTimeout(t); t=setTimeout(fit,330); }; new MutationObserver(re).observe(pa,{attributes:true,attributeFilter:['class','style']}); pa.addEventListener('transitionend',fit); })();
 cats.addEventListener('click',ev=>{ ev.stopPropagation();
   const g=ev.target.closest('.gb'), s=ev.target.closest('.sb'), r=ev.target.closest('.rb'); let scrollKeep=null;
   if(g){ const n=g.dataset.g;
@@ -1077,7 +1080,7 @@ if(!PREF_KEYS.includes('prep')) PREF_KEYS.push('prep');
 
 // ---- 주유소: 고른 경우에만, 핀은 캐시백 색 동그라미+주유기 ----
 let anyFuel=false;   // 검색에서 주유·충전을 안 골랐을 때: 유종 상관없이 이름으로 찾기
-const _sells=sells; sells=function(p){ return anyFuel||noFuel()?true:_sells(p); };   // '전체'+유종 미선택: 모든 주유소·충전소
+const _sells=sells; sells=function(p){ return anyFuel||U.every?true:_sells(p); };   // '전체'면 유종과 상관없이 모든 주유소·충전소(유종은 가격 표시에만)   // '전체'+유종 미선택: 모든 주유소·충전소
 const visGas=visible; visible=function(p){ return gasOn()&&visGas(p); };
 function gasPin(c,big){ const col={ok:'#0f9d8a',no:'#8a939e',check:'#d98a00'}[c], z=big?34:28, r=z/2-1.5, s=(big?.78:.64), o=(z-24*s)/2;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${z}" height="${z}" viewBox="0 0 ${z} ${z}"><circle cx="${z/2}" cy="${z/2}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/><g transform="translate(${o} ${o}) scale(${s})" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${ICONS['gas-station']}</g></svg>`;
