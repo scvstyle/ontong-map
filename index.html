@@ -442,7 +442,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1505`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1530`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);
@@ -853,7 +853,14 @@ loadNotices();
 // 카톡·네이버앱 등 앱 안 브라우저에선 설치가 안 돼서 '다른 브라우저로 열기' 안내
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 let bip=null; addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); bip=e; });
-addEventListener('appinstalled',()=>{ lsSet('inst','1'); const b=document.querySelector('.a2hs'); if(b) b.remove(); });
+addEventListener('appinstalled',()=>{ lsSet('inst','1'); const b=document.querySelector('.a2hs'); if(b) b.remove(); a2Done(); });
+// 설치 직후 안내: 안드로이드는 폰 설정에 따라 앱 목록에만 들어가고 홈 화면엔 안 생길 수 있어요(사이트에서 강제 불가)
+let a2DoneShown=false;
+function a2Done(){ if(a2DoneShown) return; a2DoneShown=true; const o=document.querySelector('.a2hs'); if(o) o.remove();
+  const b=document.createElement('div'); b.className='a2hs'; b.setAttribute('role','dialog');
+  b.innerHTML='<div class="a2t"><img src="icon-192.png" alt=""><div><b>설치됐어요!</b><span class="a2s">홈 화면에 아이콘이 안 보이면, 앱 목록에서 \'페이지\'를 꾹 눌러 홈 화면으로 끌어다 놓으세요.</span></div></div><div class="a2b"><button class="go" data-a2="ok">확인</button></div>';
+  b.addEventListener('click',e=>{ if(e.target.closest('[data-a2]')) b.remove(); });
+  document.body.appendChild(b); a2Place(b); addEventListener('resize',()=>a2Place(b)); }
 const A2_SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
 function a2Mode(){ const u=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(u), and=/Android/.test(u);
   if(!ios&&!and) return null;
@@ -876,13 +883,13 @@ function a2Show(force){ if(document.querySelector('.a2hs')) return; const m=forc
   b.innerHTML=a2Html(m)+`<div class="a2b"><button data-a2="7">7일간 안 보기</button><button data-a2="3">닫기</button>${go}</div>`;
   b.addEventListener('click',async e=>{ const a=(e.target.closest('[data-a2]')||{}).dataset; if(!a||!a.a2) return;
     if(a.a2==='3'||a.a2==='7') return a2Close(+a.a2);
-    if(a.a2==='install'&&bip){ bip.prompt(); const r=await bip.userChoice.catch(()=>({})); bip=null; if(r&&r.outcome==='accepted'){ lsSet('inst','1'); b.remove(); } else a2Close(3); return; }
+    if(a.a2==='install'&&bip){ bip.prompt(); const r=await bip.userChoice.catch(()=>({})); bip=null; if(r&&r.outcome==='accepted'){ lsSet('inst','1'); b.remove(); a2Done(); } else a2Close(3); return; }
     if(a.a2==='ext'){ const url=location.origin+'/'; if(m.kakao) location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url); else location.href='intent://'+location.host+'/#Intent;scheme=https;package=com.android.chrome;end'; } });
   document.body.appendChild(b); a2Place(b); addEventListener('resize',()=>a2Place(b)); }
 (function a2Init(){ const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   if(app){ lsSet('inst','1'); return; }
-  const f=new URLSearchParams(location.search).get('a2');   // 시험용: ?a2=and|ios|inapp
-  if(f){ setTimeout(()=>a2Show(f),1500); return; }
+  const f=new URLSearchParams(location.search).get('a2');   // 시험용: ?a2=and|ios|inapp|done
+  if(f){ setTimeout(()=>f==='done'?a2Done():a2Show(f),1500); return; }
   if(lsGet('inst')||(+lsGet('a2n')||0)>=3||Date.now()<(+lsGet('a2until')||0)) return;
   if((+lsGet('visits')||1)<2) return;
   setTimeout(()=>a2Show(),4000); })();
