@@ -443,7 +443,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1532`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1544`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);
@@ -680,12 +680,14 @@ function centerOn(ll,level,animate){ const zoom=!!level&&map.getLevel()!==level;
   const dy=mw.height/2-(top+bot)/2, pj=map.getProjection(), c=pj.containerPointFromCoords(ll);
   const t=Math.abs(dy)<2?ll:pj.coordsFromContainerPoint(new K.Point(c.x,c.y+dy));  // 최종 중심을 먼저 계산해서 한 번에 이동
   if(animate&&!zoom) map.panTo(t); else map.setCenter(t); }
-function startAtMe(){ if(!map||userTouched||!lastPos) return; userTouched=true; showMe(lastPos,false); centerOn(new K.LatLng(lastPos.coords.latitude,lastPos.coords.longitude), START.me); }
+// 대전 밖(또는 PC 위치가 엉뚱하게 잡힌 경우)이면 첫 화면은 대전시청 그대로, 거리 기준도 내 위치 대신 지도 가운데
+function inDJ(p){ const a=p&&p.coords&&p.coords.latitude, o=p&&p.coords&&p.coords.longitude; return a>36.15&&a<36.52&&o>127.22&&o<127.60; }
+function startAtMe(){ if(!map||userTouched||!lastPos||!inDJ(lastPos)) return; userTouched=true; showMe(lastPos,false); centerOn(new K.LatLng(lastPos.coords.latitude,lastPos.coords.longitude), START.me); }
 warmLoc();
 // 내 위치는 크기가 일정한 파란 점으로(PC는 와이파이로 위치를 잡아 오차가 수백 m라, 오차만큼 원을 그리면 너무 커져요)
 function showMe(pos,move){ const ll=new K.LatLng(pos.coords.latitude,pos.coords.longitude);
   if(myCircle) myCircle.setPosition(ll); else { const el=document.createElement('div'); el.className='me'; myCircle=new K.CustomOverlay({position:ll, content:el, xAnchor:.5, yAnchor:.5, zIndex:4}); myCircle.setMap(map); }
-  document.getElementById('loc').classList.add('on'); if(move){ userTouched=true; centerOn(ll, map.getLevel()>START.me?START.me:0, true); } }
+  document.getElementById('loc').classList.add('on'); if(move){ userTouched=true; centerOn(ll, map.getLevel()>START.me?START.me:0, true); if(!inDJ(pos)&&!showMe.warned){ showMe.warned=true; toast('지금은 대전 가맹점만 보여요.'); } } }
 document.getElementById('loc').addEventListener('click',()=>{
   if(!navigator.geolocation||locBusy) return; const btn=document.getElementById('loc'); locBusy=true; btn.classList.add('busy'); let moved=false;
   const done=()=>{ locBusy=false; btn.classList.remove('busy'); };
@@ -706,7 +708,7 @@ loadMapSdk(()=>{
   K.event.addListener(map,'idle',()=>{ layoutLabels(); if(state.scope==='view'&&!state.q) renderList(); });
   let mv=null; try{ mv=JSON.parse(sessionStorage.getItem('mapview')||'null'); sessionStorage.removeItem('mapview'); }catch(_){}
   if(mv&&mv.y){ userTouched=true; map.setLevel(mv.l); map.setCenter(new K.LatLng(mv.y,mv.x)); if(lastPos) showMe(lastPos,false); }  // 지도를 바꾸면 보던 자리 그대로
-  else if(lastPos) startAtMe(); else centerOn(new K.LatLng(START.city.y,START.city.x), START.city.level);
+  else if(lastPos&&inDJ(lastPos)) startAtMe(); else centerOn(new K.LatLng(START.city.y,START.city.x), START.city.level);
   render();
   loadReports(); loadPrices();
 });
@@ -1228,7 +1230,7 @@ const GRANK={ok:0,check:1,prep:1,no:2}, rk=r=>{ const c=r.c||'prep'; return (sta
 // 직접 끌거나 확대·축소하면 다시 지도 중심
 let distFix=null;
 const holdRef=()=>{ if(!distFix&&map){ const c=map.getCenter(); distFix=[la(c),lo(c)]; } };
-const refPt=()=>{ if(lastPos) return [lastPos.coords.latitude,lastPos.coords.longitude]; if(distFix) return distFix; const c=map?map.getCenter():null; return c?[la(c),lo(c)]:[36.35,127.38]; };
+const refPt=()=>{ if(lastPos&&inDJ(lastPos)) return [lastPos.coords.latitude,lastPos.coords.longitude]; if(distFix) return distFix; const c=map?map.getCenter():null; return c?[la(c),lo(c)]:[36.35,127.38]; };
 renderList=function(){
   const list=document.getElementById('list'), cnt=document.getElementById('count'), [cy,cx]=refPt();
   const q=state.q, local=state.scope==='view'&&!q;
