@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>페이지 · 지역화폐 지도</title>
-<meta name="description" content="페이지 · 지역화폐 지도 — 온통대전 캐시백 되는 온통대전 캐시백 되는 대전 가게를 지도에서 한눈에 보세요.">
+<meta name="description" content="페이지 · 지역화폐 지도 — 온통대전 캐시백 되는 대전 가게를 지도에서 한눈에 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="페이지">
 <meta property="og:title" content="페이지 · 지역화폐 지도">
@@ -176,6 +176,7 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
   .a2hs .a2b{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:8px}
   .a2hs .a2b button{border:0;background:none;font:600 12.5px Pretendard,sans-serif;color:var(--sub);padding:7px 8px;cursor:pointer}
   .a2hs .a2b .go{background:#0B6F63;color:#fff;border-radius:999px;padding:8px 16px;font-weight:800}
+  @media (max-width:400px){ body:has(.card) .ctrls{opacity:0;pointer-events:none} }
 </style>
 <style>
 /* ===== 전 업종(시험판) ===== */
@@ -445,7 +446,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1556`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1625`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);
@@ -464,7 +465,7 @@ function voteSend(i,result,ops,dlgSec){
   if(result===OPS_VAL){ body.set(FORM.result,'__other_option__'); body.set(FORM.result+'.other_option_response',OPS_VAL); body.set(FORM.comment,OPS_TOKEN); } else { body.set(FORM.result,result); try{ body.set(FORM.comment,reportMeta(dlgSec)); }catch(_){} }
   document.querySelectorAll('.vote button').forEach(b=>b.disabled=true);
   msg.textContent='보내는 중…';
-  fetch(FORM.action,{method:'POST',mode:'no-cors',body}).then(()=>{ if(!ops) lsSet(key,String(Date.now())); msg.textContent=ops?'앱 표시대로 되돌렸어요.':'고마워요! 확인 필요로 옮기고 운영자에게 알렸어요.'; const t=new Date(); applyReport(p,result,`${t.getMonth()+1}/${t.getDate()}`); markers[i].setImage(imgFor(i)); render(); })
+  fetch(FORM.action,{method:'POST',mode:'no-cors',body}).then(()=>{ if(!ops) lsSet(key,String(Date.now())); msg.textContent=ops?'앱 표시대로 되돌렸어요.':'고마워요! 확인 필요로 옮기고 운영자에게 알렸어요.'; const t=new Date(); applyReport(p,result,`${t.getMonth()+1}/${t.getDate()}`); markers[i].setImage(imgFor(i)); render(); cardBadge(p.c); })
     .catch(()=>{ msg.textContent='전송에 실패했어요. 잠시 후 다시 눌러 주세요.'; document.querySelectorAll('.vote button').forEach(b=>b.disabled=false); });
 }
 const state = {ok:true, no:false, check:false, q:'', fuel:'B027', scope:'view'};
@@ -588,6 +589,11 @@ function layoutLabels(){
     if(!o.__on){ o.setMap(map); o.__on=true; } }
 }
 // 열린 카드가 화면 밖(위 필터·아래 목록·좌우)으로 나가면 지도를 살짝 옮겨 다 보이게
+// 제보를 보내면 열린 카드 위 배지도 바로 바꿔요
+function cardBadge(c){ const b=document.querySelector('.card .badge'); if(!b) return; const L={ok:['b-ok','캐시백 제공'],no:['b-no','캐시백 미제공'],check:['b-chk','확인 필요'],prep:['b-prep','캐시백 여부 파악 중']}[c]; if(!L) return; b.classList.remove('b-ok','b-no','b-chk','b-prep'); b.classList.add(L[0]); b.textContent=L[1]; }
+// 폰: 검색하다 결과를 누르면 키보드를 닫고, 화면 높이가 바뀌면 열린 카드를 다시 화면 안으로(키보드 때문에 카드가 위로 잘리던 것)
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.item')&&document.activeElement&&document.activeElement.blur) document.activeElement.blur(); },true);
+(()=>{ let t=null; const re=()=>{ clearTimeout(t); t=setTimeout(()=>{ if(document.querySelector('.card')) fitCard(); },250); }; addEventListener('resize',re); if(window.visualViewport) visualViewport.addEventListener('resize',re); })();
 function fitCard(){ const c=document.querySelector('.card'); if(!c||!map.panBy) return;
   const r=c.getBoundingClientRect(), mw=document.querySelector('.mapwrap').getBoundingClientRect();
   const top=Math.max(document.querySelector('.bar').getBoundingClientRect().bottom, document.querySelector('.status').getBoundingClientRect().bottom)+8; let bot=mw.bottom-8;
@@ -966,7 +972,8 @@ const CBC={1:'ok',0:'no','-1':'prep'}, stOn=r=>!!state[r.c];
 const lqHit=(r,T)=>T.every(t=>r.lq.includes(t));
 const activeSubs=()=>{ const S=new Set(); if(!META) return S; if(U.every){ META.subs.forEach((_,i)=>S.add(i)); return S; } U.sel.forEach(g=>{ if(g===GAS) return; (U.all[g]?SUBN[g]:(U.subs[g]||[])).forEach(s=>{ const id=subId(g,s); if(id!=null) S.add(id); }); }); return S; };
 const subName=id=>META.subs[id][1], grpName=id=>META.groups[META.subs[id][0]];
-const catLine=r=>r.s.map(id=>ONE(grpName(id))?e(grpName(id)):`${e(grpName(id))}<s>›</s>${e(subName(id))}`).join('<s>·</s>');
+const addrTxt=a=>String(a).replace(/([^\d\s])(로|길)(\d)/g,'$1$2 $3').replace(/(\d)(번길)(\d)/g,'$1$2 $3').replace(/,(?=\S)/g,', ');
+const catLine=r=>r.s.map(id=>ONE(grpName(id))?e(grpName(id)):`${e(grpName(id))}<s>›</s>${e(subName(id))}`).join('<s> / </s>');
 let VER=0, RA={v:-1};   // VER: 불러온 데이터가 바뀔 때마다 +1
 // 고른 업종의 가게 전부(원래 차례). 같은 선택·같은 데이터면 지난 결과를 그대로 씀
 function rowsActive(){ const S=activeSubs(); if(!S.size) return []; const key=[...S].join(','); if(RA.v===VER&&RA.key===key) return RA.out;
@@ -1213,7 +1220,7 @@ function openRow(r,pan){ holdRef(); collapse(); closeStack(); closeCard(); const
   const cbb={ok:['b-ok','캐시백 제공'],no:['b-no','캐시백 미제공'],check:['b-chk','확인 필요'],prep:['b-prep','캐시백 여부 파악 중']}[r.c]||['b-prep','캐시백 여부 파악 중'];
   const b0=r.c0||r.c;
   const voteH=FORM?`<div class="vote"><div class="q">${b0==='no'?'캐시백이 됐나요?':'정보가 틀렸나요?'}</div><div class="vb">${b0==='no'?`<button data-v="${POS}">캐시백 됐어요</button>`:`<button data-v="캐시백 안 됐어요">캐시백 안 됐어요</button>`}<button data-v="문을 닫았어요">문을 닫았어요</button></div>${OPS?`<button class="ops" data-v="${OPS_VAL}">운영자: 자료대로</button>`:''}<div class="msg" id="votemsg"></div></div>`:'';
-  el.innerHTML=`<div class="card"><button class="x">×</button><span class="badge ${cbb[0]}" style="font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px">${cbb[1]}</span><h3>${e(r.n)}</h3><div class="cg">${catLine(r)}</div><div class="row">대전 ${e(r.a)}</div>${r.rep?`<div class="why">${e(r.rep)}</div>`:''}<div class="links"><a href="${L.place}"${L.placeApp?` data-app="${L.placeApp}"`:''} target="_blank" rel="noopener">${L.name}</a><a class="primary" href="${L.nav}"${L.app?` data-app="${L.app}"`:''} target="_blank" rel="noopener">길찾기</a></div>${voteH}</div>`;
+  el.innerHTML=`<div class="card"><button class="x">×</button><span class="badge ${cbb[0]}" style="font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px">${cbb[1]}</span><h3>${e(r.n)}</h3><div class="cg">${catLine(r)}</div><div class="row">대전 ${e(addrTxt(r.a))}</div>${r.rep?`<div class="why">${e(r.rep)}</div>`:''}<div class="links"><a href="${L.place}"${L.placeApp?` data-app="${L.placeApp}"`:''} target="_blank" rel="noopener">${L.name}</a><a class="primary" href="${L.nav}"${L.app?` data-app="${L.app}"`:''} target="_blank" rel="noopener">길찾기</a></div>${voteH}</div>`;
   el.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',ev=>{ ev.stopPropagation(); odtVote(r,b.dataset.v,b.classList.contains('ops')); }));
   openSrc=nextSrc||(pan?'목록':'지도'); nextSrc=''; openAt=Date.now();
   el.querySelector('.x').addEventListener('click',ev=>{ ev.stopPropagation(); closeCard(); });
@@ -1228,8 +1235,8 @@ closeCard=function(){ const had=!!overlay||!!cardOv; hideCard(); if(had&&preCard
 // ---- 리스트·검색 ----
 let LIMIT=60, sortGas=LSG('gsort')||'price';
 const distTxt=(r,cy,cx)=>{ const m=Math.sqrt(dist2(r,cy,cx))*111000; return m<1000?Math.round(m/10)*10+'m':(m/1000).toFixed(1)+'km'; };
-const itemRow=(r,cy,cx)=>`<div class="item i3" data-r="${r.g}:${r.k}">${r.c==='ok'||r.c==='no'||r.c==='check'?`<span class="badge ${BADGE[r.c]}">${SHORT[r.c]}</span>`:'<span class="badge b-prep">파악 중</span>'}<div class="nm">${e(r.n)}</div><div class="cg">${catLine(r)}</div><div class="ad">${e(r.a.replace(/^\S+구\s*/,''))}</div><div class="ds">${distTxt(r,cy,cx)}</div></div>`;
-const gasRow=(i,cy,cx)=>{ const p=DATA[i], pr=priceOf(p); return `<div class="item i3${i===selI?' sel':''}" data-i="${i}"><span class="badge ${BADGE[p.c]}">${SHORT[p.c]}</span><div class="nm">${esc(p.n)}</div><div class="cg">주유·충전<s>›</s>${p.t==='충전소'?'충전소':'주유소'}</div><div class="ad">${esc(p.g)} · ${esc(p.a.replace(/^대전(광역시)?\s*\S+구\s*/,''))}</div><div class="pr2">${noFuel()?'':pr?`<b>${won(pr.v)}</b><small>원</small>`:'<small>가격 없음</small>'}<i>${distTxt(p,cy,cx)}</i></div></div>`; };
+const itemRow=(r,cy,cx)=>`<div class="item i3" data-r="${r.g}:${r.k}">${r.c==='ok'||r.c==='no'||r.c==='check'?`<span class="badge ${BADGE[r.c]}">${SHORT[r.c]}</span>`:'<span class="badge b-prep">파악 중</span>'}<div class="nm">${e(r.n)}</div><div class="cg">${catLine(r)}</div><div class="ad">${e(addrTxt(r.a).replace(/^(\S+구)\s*/,'$1 · '))}</div><div class="ds">${distTxt(r,cy,cx)}</div></div>`;
+const gasRow=(i,cy,cx)=>{ const p=DATA[i], pr=priceOf(p); return `<div class="item i3${i===selI?' sel':''}" data-i="${i}"><span class="badge ${BADGE[p.c]}">${SHORT[p.c]}</span><div class="nm">${esc(p.n)}</div><div class="cg">주유·충전<s>›</s>${p.t==='충전소'?'충전소':'주유소'}</div><div class="ad">${esc(p.g)} · ${esc(addrTxt(p.a.replace(/^대전(광역시)?\s*\S+구\s*/,'')))}</div><div class="pr2">${noFuel()?'':pr?`<b>${won(pr.v)}</b><small>원</small>`:'<small>가격 없음</small>'}<i>${distTxt(p,cy,cx)}</i></div></div>`; };
 // 정렬 순위: 켜진 칩 먼저(그 안에선 제공→확인 필요·파악 중→미제공), 꺼진 칩(검색 때만 나옴)은 뒤로. 다음은 가까운 순
 const GRANK={ok:0,check:1,prep:1,no:2}, rk=r=>{ const c=r.c||'prep'; return (state[c]?0:3)+GRANK[c]; }, rankOf=it=>rk(it.gas!=null?it.p:(it.r||it));
 // 거리 기준점(2026-12-04): 내 위치를 알면 내 위치, 모르면 지도 중심. 가게를 눌러 지도가 그 가게로 옮겨 가도 기준점은 그대로(전엔 0m가 됨).
@@ -1345,7 +1352,7 @@ function odtSend(r,res,ops,dlgSec){ const key='vote:o:'+r.n+'|'+r.a, msg=documen
   const bs=document.querySelectorAll('.vote button'); bs.forEach(b=>b.disabled=true); if(msg) msg.textContent='보내는 중…';
   fetch(FORM.action,{method:'POST',mode:'no-cors',body}).then(()=>{ if(!ops) lsSet(key,String(Date.now()));
     if(msg) msg.textContent=ops?'자료대로 되돌렸어요.':'고마워요! 확인 필요로 옮기고 운영자에게 알렸어요.';
-    const t=new Date(); REP_O[r.n+'|'+r.a]={res,ts:`${t.getMonth()+1}/${t.getDate()}`}; applyRepRow(r); VER++; drawOdt(); })
+    const t=new Date(); REP_O[r.n+'|'+r.a]={res,ts:`${t.getMonth()+1}/${t.getDate()}`}; applyRepRow(r); VER++; drawOdt(); cardBadge(r.c); })
    .catch(()=>{ if(msg) msg.textContent='보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'; bs.forEach(b=>b.disabled=false); }); }
 
 })();
