@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /tools/
+Disallow: /mock.html
+Disallow: /mock-all.html
+Disallow: /beta.html
+
+Sitemap: https://payji.kr/sitemap.xml
