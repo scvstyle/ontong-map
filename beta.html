@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>페이지 · 지역화폐 지도</title>
-<meta name="description" content="페이지 · 지역화폐 지도 — 온통대전 캐시백 되는 대전 주유소·충전소와 유가를 지도에서 한눈에 보세요.">
+<meta name="description" content="페이지 · 지역화폐 지도 — 온통대전 캐시백 되는 온통대전 캐시백 되는 대전 가게를 지도에서 한눈에 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="페이지">
 <meta property="og:title" content="페이지 · 지역화폐 지도">
-<meta property="og:description" content="온통대전 캐시백 되는 주유소·충전소와 유가를 지도에서 한눈에">
+<meta property="og:description" content="온통대전 캐시백 되는 가게를 지도에서 한눈에">
 <meta property="og:image" content="https://payji.kr/og.png?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://payji.kr/">
@@ -552,7 +552,7 @@ function fitCard(){ const c=document.querySelector('.card'); if(!c||!map.panBy) 
   let dx=0, dy=0; if(r.top<top) dy=r.top-top; else if(r.bottom>bot) dy=r.bottom-bot;
   if(r.left<mw.left+8) dx=r.left-mw.left-8; else if(r.right>mw.right-8) dx=r.right-mw.right+8;
   if(dx||dy) map.panBy(dx,dy); }
-function infoHtml(){ return `<b>온통대전 앱의 캐시백 표시를 옮긴 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요.<br>가맹점: 앱 표시 기준 2026-11-05${PU?` · 가격: 오피넷 ${esc(when(PU))}`:''}${FORM?`<br><a href="${reportUrl()}" target="_blank" rel="noopener">정보 제보하기</a>`:''}`; }
+function infoHtml(){ return `<b>온통대전 캐시백 정보를 모은 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요.<br>가맹점 자료 기준 2026-11-18${PU?` · 가격: 오피넷 ${esc(when(PU))}`:''}${FORM?`<br><a href="${reportUrl()}" target="_blank" rel="noopener">정보 제보하기</a>`:''}`; }
 function openCard(i, pan){ userTouched=true;
   const p=DATA[i];
   hideCard(); closeInfo();
@@ -788,7 +788,7 @@ async function talkAct(a){ const ta=document.getElementById('talkText');
 // --- 창 열고 닫기 ---
 let mtab='notice';
 function guideHtml(){ return `<div class="guide">
-<h3>정보 안내</h3><p>캐시백 여부는 온통대전 앱 표시, 기름값은 오피넷 가격을 가져와요.</p><p>실제와 다를 수 있으니 결제 전에 앱이나 매장에서 확인해 주세요.</p>
+<h3>정보 안내</h3><p>캐시백 여부는 온통대전 가맹점 자료, 기름값은 오피넷 가격을 가져와요.</p><p>실제와 다를 수 있으니 결제 전에 앱이나 매장에서 확인해 주세요.</p>
 <h3>게시판</h3><p>자유롭게 써 주세요. 다만 부적절한 글은 운영자가 가릴 수 있어요.</p>
 <h3>개인정보</h3><p>회원가입이 없고, 이름·연락처 같은 개인정보를 요구하지 않아요.</p><p>'내 위치'는 지도를 옮기는 데만 쓰고 저장하지 않아요.</p>
 <h3>문의</h3><p>'운영자에게 말하기' 탭으로 편하게 남겨 주세요.</p></div>`; }
@@ -798,7 +798,7 @@ async function renderModal(top){ const b=document.getElementById('mbody'); const
   b.innerHTML = mtab==='notice' ? noticeHtml() : mtab==='board' ? (b.innerHTML.includes('class="wr"')||b.innerHTML.includes('class="cw"') ? b.innerHTML : '<div class="empty">불러오는 중…</div>') : talkHtml();
   if(mtab==='board') b.innerHTML = await boardHtml();
   for(const k in draft){ const e=document.getElementById(k); if(e&&!e.value) e.value=draft[k]; }
-  b.scrollTop=keep; document.getElementById('mdesc').innerHTML=`<b style="color:var(--ink)">온통대전 앱의 캐시백 표시를 옮긴 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요. 가맹점 앱 표시 기준 2026-11-05${PU?` · 가격 오피넷 ${esc(when(PU))}`:''}`; }
+  b.scrollTop=keep; document.getElementById('mdesc').innerHTML=`<b style="color:var(--ink)">온통대전 캐시백 정보를 모은 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요. 가맹점 자료 기준 2026-11-18${PU?` · 가격 오피넷 ${esc(when(PU))}`:''}`; }
 function openModal(tab){ mtab=tab||(markNoticeDot()?'notice':(mtab||'notice')); bv.post=null; bv.replyTo=null; document.getElementById('modal').hidden=false; closeCard(); renderModal(true); }
 function closeModal(){ document.getElementById('modal').hidden=true; }
 document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal'||e.target.closest('.mx')) return closeModal();
