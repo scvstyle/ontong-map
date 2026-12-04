@@ -15,6 +15,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png?v=3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B6F63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="페이지">
 <script>/* Cloudflare Web Analytics: 쿠키 없음. 운영자 링크(#ops-)로 열면 불러오지 않음 */
 if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.defer=true;cf.src='https://static.cloudflareinsights.com/beacon.min.js';cf.setAttribute('data-cf-beacon','{"token":"66ce5617cd3244bf8715c51d47ecc46b"}');document.head.appendChild(cf);}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -159,6 +164,17 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
     .ctrls{position:fixed;bottom:calc(42% + 12px);transition:bottom .2s;z-index:5} body.min .ctrls{bottom:108px} .zoomctl{display:none}
     .card{width:270px}
   }
+  /* 홈 화면 추가 안내(2026-12-04) */
+  .a2hs{position:fixed;left:10px;right:10px;z-index:60;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:12px 12px 8px;font:500 13.5px/1.45 Pretendard,sans-serif;color:var(--ink);max-width:420px;margin:0 auto;animation:a2in .25s ease-out}
+  @keyframes a2in{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+  .a2hs .a2t{display:flex;gap:10px;align-items:center}
+  .a2hs .a2t img{width:42px;height:42px;border-radius:10px;flex:none}
+  .a2hs b{display:block;font-weight:800;font-size:14.5px}
+  .a2hs .a2s{color:var(--sub);font-size:12.5px}
+  .a2hs .a2s svg{width:15px;height:15px;vertical-align:-3px;color:#007AFF}
+  .a2hs .a2b{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:8px}
+  .a2hs .a2b button{border:0;background:none;font:600 12.5px Pretendard,sans-serif;color:var(--sub);padding:7px 8px;cursor:pointer}
+  .a2hs .a2b .go{background:#0B6F63;color:#fff;border-radius:999px;padding:8px 16px;font-weight:800}
 </style>
 <style>
 /* ===== 전 업종(시험판) ===== */
@@ -409,21 +425,40 @@ function loadReports(){
 }
 function lsGet(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
 function lsSet(k,v){ try{localStorage.setItem(k,v);}catch(e){} }
+// 제보 참고 정보(2026-12-04): 실수인지 진짜인지, 운영자가 누른 건지 가리려고 익명 정보만 함께 보냄.
+// 위치 좌표·IP·이름은 안 보냄(위치정보법). 시트 '하고 싶은 말' 칸(비공개)에만 들어감
+const DEV=(()=>{ let d=lsGet('dev'); if(!d){ d=Math.random().toString(36).slice(2,10); lsSet('dev',d); lsSet('dev0',new Date().toISOString().slice(0,10)); } return d; })();
+if(OPS) lsSet('opdev','1');   // 운영자 링크로 한 번 연 기기는 운영자 기기로 기억
+try{ if(!sessionStorage.getItem('vis')){ sessionStorage.setItem('vis','1'); lsSet('visits',String((+lsGet('visits')||0)+1)); } }catch(_){}
+let nextSrc='', openSrc='', openAt=0;
+function envInfo(){ const u=navigator.userAgent;
+  const os=/iPhone|iPad|iPod/.test(u)?'아이폰':/Android/.test(u)?'안드로이드':/Windows/.test(u)?'윈도우':/Macintosh/.test(u)?'맥':'기타';
+  const br=/KAKAOTALK/i.test(u)?'카톡 안':/NAVER\(inapp|NAVER/.test(u)?'네이버앱 안':/Instagram/i.test(u)?'인스타 안':/BAND/.test(u)?'밴드 안':/SamsungBrowser/.test(u)?'삼성인터넷':/Edg/.test(u)?'엣지':/CriOS|Chrome/.test(u)?'크롬':/Safari/.test(u)?'사파리':'기타';
+  const app=(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'앱 실행':'브라우저';
+  return `${os}·${br}·${app}·${innerWidth}x${innerHeight}`; }
+function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(n));
+  const sec=openAt?((Date.now()-openAt)/1000).toFixed(1):'?';
+  return [lsGet('opdev')?'★운영자 기기':'일반',
+    `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
+    envInfo(),
+    `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1204-1400`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);
   const p=DATA[i], prev=lsGet('vote:'+p.ap);
   if(prev && Date.now()-(+prev)<30*864e5) return voteSend(i,result);  // 이미 보낸 곳은 안내 문구만
   const what = result==='문을 닫았어요' ? '<b>문을 닫았다</b>고' : result==='캐시백 안 됐어요' ? '<b>캐시백이 안 됐다</b>고' : '<b>캐시백이 됐다</b>고';
+  const t0=Date.now();
   dlg(`<b>${esc(p.n)}</b>에서<br>${what} 알려 주실 건가요?<div style="font-size:12.5px;color:var(--sub);margin-top:6px">보내면 이곳은 '확인 필요'로 바뀌고 운영자가 확인해요.</div>`,'보내기','취소')
-    .then(ok=>{ if(ok) voteSend(i,result); });
+    .then(ok=>{ if(ok) voteSend(i,result,false,(Date.now()-t0)/1000); });
 }
-function voteSend(i,result,ops){
+function voteSend(i,result,ops,dlgSec){
   const p=DATA[i], key='vote:'+p.ap, msg=document.getElementById('votemsg');
   const prev=lsGet(key);
   if(!ops && prev && Date.now()-(+prev)<30*864e5){ msg.textContent='이미 알려주셨어요. 고마워요!'; return; }
   const body=new URLSearchParams(); body.set(FORM.name,p.n0||p.n); body.set(FORM.addr,p.a);
-  if(result===OPS_VAL){ body.set(FORM.result,'__other_option__'); body.set(FORM.result+'.other_option_response',OPS_VAL); body.set(FORM.comment,OPS_TOKEN); } else body.set(FORM.result,result);
+  if(result===OPS_VAL){ body.set(FORM.result,'__other_option__'); body.set(FORM.result+'.other_option_response',OPS_VAL); body.set(FORM.comment,OPS_TOKEN); } else { body.set(FORM.result,result); try{ body.set(FORM.comment,reportMeta(dlgSec)); }catch(_){} }
   document.querySelectorAll('.vote button').forEach(b=>b.disabled=true);
   msg.textContent='보내는 중…';
   fetch(FORM.action,{method:'POST',mode:'no-cors',body}).then(()=>{ if(!ops) lsSet(key,String(Date.now())); msg.textContent=ops?'앱 표시대로 되돌렸어요.':'고마워요! 확인 필요로 옮기고 운영자에게 알렸어요.'; const t=new Date(); applyReport(p,result,`${t.getMonth()+1}/${t.getDate()}`); markers[i].setImage(imgFor(i)); render(); })
@@ -544,7 +579,7 @@ function layoutLabels(){
   const on=new Set(placed.map(p=>p.i));
   LBL.forEach((o,i)=>{ if(o&&o.__on&&!on.has(i)){ o.setMap(null); o.__on=false; } });
   for(const p of placed){ let o=LBL[p.i];
-    if(!o){ const el=document.createElement('div'); el.className='lbw'; el.addEventListener('click',e=>{e.stopPropagation(); openCard(p.i,false);});
+    if(!o){ const el=document.createElement('div'); el.className='lbw'; el.addEventListener('click',e=>{e.stopPropagation(); nextSrc='가격 말풍선'; openCard(p.i,false);});
       dragPan(el); o=LBL[p.i]=new K.CustomOverlay({position:new K.LatLng(DATA[p.i].y,DATA[p.i].x), content:el, xAnchor:0, yAnchor:0, zIndex:5, clickable:true}); o.__el=el; }
     o.__el.innerHTML=`<div class="lb lb-${p.pos} c-${DATA[p.i].c}">${p.medal?`<i class="m m${p.medal}">${p.medal}</i>`:''}${p.txt}</div>`;
     if(!o.__on){ o.setMap(map); o.__on=true; } }
@@ -558,7 +593,7 @@ function fitCard(){ const c=document.querySelector('.card'); if(!c||!map.panBy) 
   if(r.left<mw.left+8) dx=r.left-mw.left-8; else if(r.right>mw.right-8) dx=r.right-mw.right+8;
   if(dx||dy) map.panBy(dx,dy); }
 function infoHtml(){ return `<b>온통대전 캐시백 정보를 모은 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요.<br>가맹점 자료 기준 2026-11-18${PU?` · 가격: 오피넷 ${esc(when(PU))}`:''}${FORM?`<br><a href="${reportUrl()}" target="_blank" rel="noopener">정보 제보하기</a>`:''}`; }
-function openCard(i, pan){ userTouched=true;
+function openCard(i, pan){ userTouched=true; openSrc=nextSrc||(pan?'목록':'지도'); nextSrc=''; openAt=Date.now();
   const p=DATA[i];
   hideCard(); closeInfo();
   overlay = new K.CustomOverlay({position:new K.LatLng(p.y,p.x), content:card(p,i), yAnchor:1, zIndex:10, clickable:true});
@@ -599,7 +634,7 @@ function syncFilterUI(){
   document.querySelectorAll('#scope button').forEach(x=>x.classList.toggle('on',x.dataset.s===state.scope)); }
 syncFilterUI();
 document.querySelectorAll('#scope button').forEach(b=>b.addEventListener('click',()=>{ state.scope=b.dataset.s; savePref(); syncFilterUI(); renderList(); }));
-document.getElementById('list').addEventListener('click',e=>{const it=e.target.closest('.item'); if(it){ openCard(+it.dataset.i,true); }});
+document.getElementById('list').addEventListener('click',e=>{const it=e.target.closest('.item'); if(it){ nextSrc=state.q?'검색 결과':'목록'; openCard(+it.dataset.i,true); }});
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{const f=c.dataset.f; state[f]=!state[f]; c.classList.toggle('on',state[f]); savePref(); closeCard(); render();}));
 document.querySelectorAll('#fuel button').forEach(b=>b.addEventListener('click',()=>{ state.fuel=b.dataset.p; savePref(); syncFilterUI(); closeCard(); render(); }));
 document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase(); render();});
@@ -664,7 +699,7 @@ loadMapSdk(()=>{
   ['mousedown','touchstart','wheel'].forEach(ev=>document.getElementById('map').addEventListener(ev,()=>{ userTouched=true; },{passive:true}));
   const size=new K.Size(28,28), opt={offset:new K.Point(14,14)}, COL={ok:'#0f9d8a',check:'#d98a00',no:'#8a939e'};
   for(const c in COL){ imgs[c]=new K.MarkerImage(dotSvg(COL[c]),size,opt); imgsBig[c]=new K.MarkerImage(dotSvg(COL[c],true),size,opt); }
-  markers = DATA.map((p,i)=>{ const m=new K.Marker({position:new K.LatLng(p.y,p.x), image:imgs[p.c], title:p.n, zIndex:p.c==='no'?1:3}); K.event.addListener(m,'click',()=>openCard(i,false)); return m; });
+  markers = DATA.map((p,i)=>{ const m=new K.Marker({position:new K.LatLng(p.y,p.x), image:imgs[p.c], title:p.n, zIndex:p.c==='no'?1:3}); K.event.addListener(m,'click',()=>{ nextSrc='핀'; openCard(i,false); }); return m; });
   K.event.addListener(map,'click',()=>{ closeCard(); closeInfo(); });
   K.event.addListener(map,'dragstart',()=>{ closeCard(); closeInfo(); });
   K.event.addListener(map,'idle',()=>{ layoutLabels(); if(state.scope==='view'&&!state.q) renderList(); });
@@ -795,7 +830,7 @@ let mtab='notice';
 function guideHtml(){ return `<div class="guide">
 <h3>정보 안내</h3><p>캐시백 여부는 온통대전 가맹점 자료, 기름값은 오피넷 가격을 가져와요.</p><p>실제와 다를 수 있으니 결제 전에 앱이나 매장에서 확인해 주세요.</p>
 <h3>게시판</h3><p>자유롭게 써 주세요. 다만 부적절한 글은 운영자가 가릴 수 있어요.</p>
-<h3>개인정보</h3><p>회원가입이 없고, 이름·연락처 같은 개인정보를 요구하지 않아요.</p><p>'내 위치'는 지도를 옮기는 데만 쓰고 저장하지 않아요.</p>
+<h3>개인정보</h3><p>회원가입이 없고, 이름·연락처 같은 개인정보를 요구하지 않아요.</p><p>'내 위치'는 지도를 옮기고 거리를 재는 데만 쓰고, 저장하거나 보내지 않아요.</p><p>제보할 때는 실수인지 가리려고 기기 종류·누른 시점 같은 익명 정보를 함께 받아요.</p>
 <h3>문의</h3><p>'운영자에게 말하기' 탭으로 편하게 남겨 주세요.</p></div>`; }
 async function renderModal(top){ const b=document.getElementById('mbody'); const keep=top?0:b.scrollTop;
   document.querySelectorAll('.mtabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===mtab));
@@ -813,6 +848,44 @@ document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id===
 document.getElementById('guideBtn').addEventListener('click',()=>dlg(guideHtml(),'닫기'));
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&!document.getElementById('modal').hidden&&!document.querySelector('.dlg')) closeModal(); });
 loadNotices();
+// ── 홈 화면 추가 안내(2026-12-04) ──
+// 폰에서 두 번째 방문부터. [닫기]=3일, [7일간 안 보기]=7일 뒤 다시, 세 번 닫으면 그만. 앱으로 열었거나 설치했으면 안 띄움
+// 카톡·네이버앱 등 앱 안 브라우저에선 설치가 안 돼서 '다른 브라우저로 열기' 안내
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+let bip=null; addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); bip=e; });
+addEventListener('appinstalled',()=>{ lsSet('inst','1'); const b=document.querySelector('.a2hs'); if(b) b.remove(); });
+const A2_SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+function a2Mode(){ const u=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(u), and=/Android/.test(u);
+  if(!ios&&!and) return null;
+  const inapp=/KAKAOTALK/i.test(u)?'카카오톡':/NAVER/.test(u)?'네이버 앱':/Instagram/i.test(u)?'인스타그램':/BAND/.test(u)?'밴드':/FBAN|FBAV/.test(u)?'페이스북':'';
+  if(inapp) return {k:'inapp',app:inapp,ios,kakao:inapp==='카카오톡'};
+  if(ios) return /CriOS|FxiOS|EdgiOS/.test(u)?{k:'iosother'}:{k:'ios'};
+  return {k:'and'}; }
+function a2Html(m){ const head='<div class="a2t"><img src="icon-192.png" alt=""><div>';
+  if(m.k==='inapp') return head+`<b>홈 화면에 페이지를 두려면</b><span class="a2s">${m.app} 안에서는 홈 화면 추가가 안 돼요. ${m.kakao||!m.ios?'아래 버튼으로':'오른쪽 위 메뉴에서'} ${m.ios?'사파리':'크롬'}로 열어 주세요.</span></div></div>`;
+  if(m.k==='ios') return head+`<b>홈 화면에 페이지 두기</b><span class="a2s">공유 버튼 ${A2_SHARE}(안 보이면 ⋯ 메뉴 안) → '홈 화면에 추가'를 누르면 앱처럼 바로 열려요.</span></div></div>`;
+  if(m.k==='iosother') return head+`<b>홈 화면에 페이지 두기</b><span class="a2s">공유 버튼 ${A2_SHARE} → '홈 화면에 추가'를 누르면 앱처럼 바로 열려요.</span></div></div>`;
+  return head+`<b>홈 화면에 페이지 두기</b><span class="a2s">${bip?'설치하면 앱처럼 바로 열려요.':"오른쪽 위 메뉴(⋮) → '홈 화면에 추가'를 누르면 앱처럼 바로 열려요."}</span></div></div>`; }
+function a2Close(days){ lsSet('a2n',String((+lsGet('a2n')||0)+1)); lsSet('a2until',String(Date.now()+days*864e5)); const b=document.querySelector('.a2hs'); if(b) b.remove(); }
+function a2Place(b){ const pa=document.getElementById('panel'), t=pa?pa.getBoundingClientRect().top:innerHeight; b.style.top=Math.max(70,Math.min(innerHeight,t)-b.offsetHeight-10)+'px'; }
+function a2Show(force){ if(document.querySelector('.a2hs')) return; const m=force==='inapp'?{k:'inapp',app:'카카오톡',ios:false,kakao:true}:force?{k:force}:a2Mode(); if(!m) return;
+  const b=document.createElement('div'); b.className='a2hs'; b.setAttribute('role','dialog');
+  let go='';
+  if(m.k==='and'&&bip) go='<button class="go" data-a2="install">설치</button>';
+  if(m.k==='inapp'&&(m.kakao||!m.ios)) go=`<button class="go" data-a2="ext">${m.ios?'사파리':'크롬'}로 열기</button>`;
+  b.innerHTML=a2Html(m)+`<div class="a2b"><button data-a2="7">7일간 안 보기</button><button data-a2="3">닫기</button>${go}</div>`;
+  b.addEventListener('click',async e=>{ const a=(e.target.closest('[data-a2]')||{}).dataset; if(!a||!a.a2) return;
+    if(a.a2==='3'||a.a2==='7') return a2Close(+a.a2);
+    if(a.a2==='install'&&bip){ bip.prompt(); const r=await bip.userChoice.catch(()=>({})); bip=null; if(r&&r.outcome==='accepted'){ lsSet('inst','1'); b.remove(); } else a2Close(3); return; }
+    if(a.a2==='ext'){ const url=location.origin+'/'; if(m.kakao) location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url); else location.href='intent://'+location.host+'/#Intent;scheme=https;package=com.android.chrome;end'; } });
+  document.body.appendChild(b); a2Place(b); addEventListener('resize',()=>a2Place(b)); }
+(function a2Init(){ const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(app){ lsSet('inst','1'); return; }
+  const f=new URLSearchParams(location.search).get('a2');   // 시험용: ?a2=and|ios|inapp
+  if(f){ setTimeout(()=>a2Show(f),1500); return; }
+  if(lsGet('inst')||(+lsGet('a2n')||0)>=3||Date.now()<(+lsGet('a2until')||0)) return;
+  if((+lsGet('visits')||1)<2) return;
+  setTimeout(()=>a2Show(),4000); })();
 </script>
 <script>
 // ===== 전 업종(시험판): 분류 열 · 캐시백 칩 4개 · 마커(핀+상호·묶음·같은 건물) · 리스트/검색 3구역 · 크게 보기 =====
@@ -919,7 +992,7 @@ const stCls=r=>'st-'+(r.c||'prep');
 const bldSt=rows=>{ const s=new Set(rows.map(r=>r.c||'prep')); return s.size===1?[...s][0]:s.has('ok')?'ok':s.has('check')?'check':s.has('prep')?'prep':'no'; };   // 같은 건물: 모두 같으면 그 색, 섞이면 제공 있는 쪽
 const gasSub=r=>{ const v=!noFuel()&&priceOf(DATA[r.gas]); return v?`${FUEL[state.fuel]} ${won(v.v)}원`:'주유·충전'; };
 const subOf=(r,S)=>r.gas!=null?gasSub(r):subName(r.s.find(x=>S.has(x))??r.s[0]);
-function openAny(r){ if(r.gas==null) return openRow(r,false); collapse(); closeStack(); openCard(r.gas,false); }
+function openAny(r){ if(r.gas==null) return openRow(r,false); collapse(); closeStack(); if(!nextSrc) nextSrc=state.q?'검색 결과':'묶음 목록'; openCard(r.gas,false); }
 const cut=(t,n)=>t.length>n?t.slice(0,n)+'…':t;
 
 // ---- 분류 화면 ----
