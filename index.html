@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>페이지 · 지역화폐 지도</title>
-<meta name="description" content="페이지 · 지역화폐 지도 — 온통대전 캐시백 되는 대전 주유소·충전소와 유가를 지도에서 한눈에 보세요.">
+<meta name="description" content="페이지 · 지역화폐 지도 — 온통대전 캐시백 되는 온통대전 캐시백 되는 대전 가게를 지도에서 한눈에 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="페이지">
 <meta property="og:title" content="페이지 · 지역화폐 지도">
-<meta property="og:description" content="온통대전 캐시백 되는 주유소·충전소와 유가를 지도에서 한눈에">
+<meta property="og:description" content="온통대전 캐시백 되는 가게를 지도에서 한눈에">
 <meta property="og:image" content="https://payji.kr/og.png?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://payji.kr/">
@@ -159,6 +159,136 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
     .ctrls{position:fixed;bottom:calc(42% + 12px);transition:bottom .2s;z-index:5} body.min .ctrls{bottom:108px} .zoomctl{display:none}
     .card{width:270px}
   }
+</style>
+<style>
+/* ===== 전 업종(시험판) ===== */
+.top .bar{display:none!important}
+/* 분류: 대분류 열 + 소분류 열 */
+.cats{position:relative;display:flex;gap:6px;align-items:flex-start;pointer-events:none!important;margin-left:-4px}
+.cats[hidden]{display:none}
+.ccol{display:flex;flex-direction:column;gap:6px;overflow-y:auto;scrollbar-width:none;padding:2px 4px 10px;pointer-events:auto;touch-action:pan-y;overscroll-behavior:contain}
+.ccol::-webkit-scrollbar{display:none}
+.bsc.more,.ccol.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 34px),transparent)}
+.bsc.up,.ccol.up{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 30px);mask-image:linear-gradient(to bottom,transparent,#000 30px)}
+.bsc.more.up,.ccol.more.up{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 30px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 30px,#000 calc(100% - 34px),transparent)}
+.ccol[hidden]{display:none}
+.cmore{position:absolute;width:26px;height:26px;border-radius:50%;border:0;padding:4px;background:rgba(255,255,255,.95);color:#0B6F63;box-shadow:0 1px 5px rgba(0,0,0,.22);pointer-events:auto;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:cmb 1.6s ease-in-out 2}
+.cmore[hidden]{display:none} .cmore svg{width:16px;height:16px}
+@keyframes cmb{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.gb,.sb,.rb,.cbtn{display:flex;align-items:center;gap:6px;flex:none;height:34px;border-radius:999px;background:rgba(255,255,255,.97);border:1px solid rgba(0,0,0,.07);box-shadow:0 1px 6px rgba(0,0,0,.14);font:600 13px/1 Pretendard,sans-serif;color:#1b1f24;cursor:pointer;white-space:nowrap;letter-spacing:-.2px;user-select:none;-webkit-tap-highlight-color:transparent}
+.gb{padding:0 12px 0 9px}
+.gb svg,.cbtn svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gb svg{color:#5b6470}
+/* 고른 대분류(소분류는 지금 안 보임): 연한 청록 */
+.gb.on{background:#E4F3F0;border-color:#0B6F63;color:#0B6F63} .gb.on svg{color:#0B6F63}
+/* 지금 소분류를 펼쳐 보고 있는 대분류: 진한 청록 */
+.gb.cur{background:#0B6F63;border-color:#0B6F63;color:#fff} .gb.cur svg{color:#fff}
+.sb{padding:0 12px 0 5px;font-weight:500;color:#3b4450;height:32px}
+.sb .ck{width:22px;height:22px;border-radius:50%;background:#eef0f2;color:#5b6470;flex:none;display:flex;align-items:center;justify-content:center}
+.sb .ck svg{width:13px;height:13px}
+.sb.on{border-color:#0B6F63;color:#0B6F63;font-weight:700} .sb.on .ck{background:#0B6F63;color:#fff}
+.sb.mem{opacity:.42}
+.sb.all{font-weight:700}
+.rb{padding:0 13px 0 10px;font-weight:600;height:32px}
+.rb .rd{width:15px;height:15px;border-radius:50%;border:1.5px solid #c4cad1;flex:none;box-sizing:border-box}
+.rb.on{border-color:#0B6F63;color:#0B6F63;font-weight:700} .rb.on .rd{border:4.5px solid #0B6F63}
+/* 분류 버튼(접혔을 때): 제목 칩만큼 넓고 초록 굵은 테두리 — '눌러 보고 싶게' */
+.cbtn{padding:0 6px 0 11px;margin-left:0;pointer-events:auto;box-sizing:border-box;border:2px solid #0B6F63!important;color:#0B6F63!important;gap:7px!important;box-shadow:0 2px 10px rgba(11,111,99,.28)}
+.cbtn[hidden]{display:none} .chip[hidden]{display:none}
+.cbtn b{font-weight:800;letter-spacing:-.3px}
+.cbtn i{font-style:normal;margin-left:auto;height:22px;border-radius:11px;background:#0B6F63;color:#fff;font:700 11.5px/22px Pretendard,sans-serif;padding:0 8px;white-space:nowrap}
+.cbtn svg{stroke-width:2.3!important}
+.cbtn.pulse{animation:cpulse 1.25s ease-out 2}
+@keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(11,111,99,.55),0 2px 10px rgba(11,111,99,.28)}100%{box-shadow:0 0 0 12px rgba(11,111,99,0),0 2px 10px rgba(11,111,99,.28)}}
+/* 캐시백 칩 4번째: 준비 중 */
+.dot.prep{background:#fff;border:2px solid #8a939e;box-sizing:border-box}
+/* 리스트 */
+.b-prep{background:#fff;color:#5b6470;border:1px dashed #a9b1ba}
+.item .cg{grid-column:2;font-size:12px;color:#0B6F63;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .cg s{text-decoration:none;color:#9aa3ad;font-weight:500;margin:0 3px}
+.item.i3{grid-template-rows:auto auto auto}
+.item .ds{grid-row:1 / span 3;grid-column:3;align-self:center;font-size:12.5px;color:#5b6470;white-space:nowrap}
+.sec{display:flex;align-items:baseline;gap:6px;padding:12px 14px 6px;font-size:12.5px;font-weight:700;color:#1b1f24;background:#f6f7f9;border-bottom:1px solid var(--line)}
+.sec small{font-weight:500;color:#5b6470;font-size:12px}
+.nores{padding:12px 14px;font-size:12.5px;color:#8a939e;border-bottom:1px solid var(--line)}
+.morebtn{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;padding:11px 0;font:600 12.5px Pretendard,sans-serif;color:#0B6F63;cursor:pointer}
+.empty{padding:22px 14px;text-align:center;font-size:13px;color:#5b6470;line-height:1.7}
+.empty a{color:#0B6F63;font-weight:700;text-decoration:none}
+.sortseg{display:inline-flex;background:var(--no-soft);border-radius:8px;padding:2px;flex:none} .sortseg button{border:0;background:none;font:inherit;font-size:12.5px;color:var(--sub);padding:5px 9px;border-radius:6px} .sortseg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.card .cg{color:#0B6F63;font-weight:600;font-size:12.5px;margin:2px 0 4px} .card .cg s{text-decoration:none;color:#9aa3ad;margin:0 3px}
+/* ===== 마커 시안 ===== */
+.mp{position:relative;width:0;height:0}
+.mp .pc{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.32);border:2px solid #fff;box-sizing:border-box;cursor:pointer}
+.mp .pc svg{width:15px;height:15px;stroke-width:2.2}
+.st-ok .pc{background:#0f9d8a;color:#fff} .st-no .pc{background:#8a939e;color:#fff} .st-check .pc{background:#d98a00;color:#fff}
+.st-prep .pc{background:#fff;color:#3b4450;border:2px solid #6b7480}
+.mp.big .pc{width:34px;height:34px;box-shadow:0 0 0 4px rgba(11,111,99,.28),0 2px 6px rgba(0,0,0,.3)} .mp.big .pc svg{width:19px;height:19px}
+.mp.st-prep.big .pc{border-color:#0B6F63;color:#0B6F63}
+/* 같은 건물 핀: 네모 + 개수 배지 */
+.mp.bld .pc{border-radius:9px;width:28px;height:28px}
+.mp .pc em{position:absolute;top:-8px;right:-9px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#1b1f24;color:#fff;font:700 10.5px/14px Pretendard,sans-serif;font-style:normal;border:1.5px solid #fff;box-sizing:border-box;text-align:center}
+.mp.bld.open .pc{box-shadow:0 0 0 4px rgba(27,31,36,.2),0 2px 6px rgba(0,0,0,.3)}
+/* 상호 */
+.mp .pl{position:absolute;white-space:nowrap;line-height:1.15;text-align:center;pointer-events:none;text-shadow:-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff,0 0 3px #fff,0 0 3px #fff}
+.mp .pl b{display:block;font:700 11.5px/1.2 Pretendard,sans-serif;color:#1b1f24;letter-spacing:-.2px}
+.mp .pl small{display:block;font:500 10px/1.2 Pretendard,sans-serif;color:#6b7480}
+.mp .pl-b{left:0;top:15px;transform:translateX(-50%)} .mp .pl-t{left:0;bottom:15px;transform:translateX(-50%)}
+.mp .pl-bR{left:-12px;top:15px;text-align:left} .mp .pl-bL{right:-12px;top:15px;text-align:right} .mp .pl-tR{left:-12px;bottom:15px;text-align:left} .mp .pl-tL{right:-12px;bottom:15px;text-align:right}
+.mp .pl-r{left:16px;top:0;transform:translateY(-50%);text-align:left} .mp .pl-l{right:16px;top:0;transform:translateY(-50%);text-align:right}
+/* 숫자 원 */
+.mc{width:var(--d);height:var(--d);border-radius:50%;background:rgba(27,31,36,.86);color:#fff;font:700 13px/1 Pretendard,sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 4px rgba(27,31,36,.16),0 2px 6px rgba(0,0,0,.25)}
+/* 같은 건물 펼침: 세로 줄, 5개까지 보이고 나머지는 줄 안에서 끌기 */
+.bst{position:absolute;left:20px;top:-19px}
+.bsc{display:flex;flex-direction:column;gap:5px;max-height:182px;overflow-y:auto;scrollbar-width:none;padding:2px 6px 8px 2px;overscroll-behavior:contain}
+.bsc::-webkit-scrollbar{display:none}
+.bi{display:flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 3px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 5px rgba(0,0,0,.18);font:600 12.5px Pretendard,sans-serif;color:#1b1f24;white-space:nowrap;flex:none;cursor:pointer}
+.mp.sm{width:24px;height:24px;flex:none} .mp.sm .pc{position:static;transform:none;width:24px;height:24px;border-width:0;box-shadow:none} .mp.sm .pc svg{width:13px;height:13px}
+.mp.sm.st-prep .pc{border:1.5px solid #6b7480}
+/* 주유 핀이 커져서 가격 말풍선을 조금 더 띄움 */
+.lb-t{top:-15px} .lb-b{top:15px} .lb-r{left:16px} .lb-l{left:-16px}
+/* ===== 미니판(작은 폰) ===== */
+body.mini .gb{height:30px;font-size:12px;gap:5px} body.mini .cbtn{height:36px;font-size:13.5px} body.mini .gb{padding:0 10px 0 8px}
+body.mini .gb svg{width:15px;height:15px} body.mini .cbtn svg{width:18px;height:18px}
+body.mini .sb,body.mini .rb{height:28px;font-size:12px} body.mini .sb{padding:0 10px 0 4px} body.mini .rb{padding:0 10px 0 8px}
+body.mini .sb .ck{width:20px;height:20px} body.mini .sb .ck svg{width:12px;height:12px} body.mini .rb .rd{width:13px;height:13px}
+body.mini .ccol{gap:5px;padding:2px 3px 10px} body.mini .cats{gap:2px}
+body.mini .chip{font-size:11.5px;padding:5px 9px;gap:5px} body.mini .status{gap:5px} body.mini .chip .dot{width:8px;height:8px}
+
+/* 지도 위 핀이 분류 버튼 위로 올라오지 않게(지도 안 겹침 순서를 지도 안에 가둠) — 실제 구현 때도 필요 */
+#map{position:relative;z-index:0}
+/* ===== 묶음(가까이): 검은 알약 + 소분류 아이콘 2~3개 + 개수, 옅은 원 = 묶인 범위 ===== */
+.mg,.mcw{position:relative;width:0;height:0}
+.mg .halo{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;background:rgba(27,31,36,.06);border:1px solid rgba(27,31,36,.10);box-sizing:border-box;pointer-events:none}
+.mg .gp{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 4px;border-radius:14px;background:rgba(27,31,36,.9);border:2px solid #fff;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.28);color:#fff;cursor:pointer;white-space:nowrap}
+.mg .gi{display:flex} .mg .gi i{width:20px;height:20px;border-radius:50%;background:#3a4149;border:1.5px solid rgba(27,31,36,.9);display:flex;align-items:center;justify-content:center;margin-left:-6px;box-sizing:border-box} .mg .gi i:first-child{margin-left:0}
+.mg .gi svg{width:12px;height:12px;stroke-width:2.2}
+.mg .gp b{font:700 13px/1 Pretendard,sans-serif}
+.mg.open .gp,.mcw.open .mc{box-shadow:0 0 0 4px rgba(27,31,36,.22),0 2px 6px rgba(0,0,0,.3)}
+.mcw .mc{position:absolute;left:0;top:0;transform:translate(-50%,-50%);cursor:pointer}
+.mg .bst,.mcw .bst{top:-19px}
+.bz{display:flex;align-items:center;gap:5px;margin:4px 0 0 2px;height:28px;padding:0 11px 0 8px;border-radius:999px;border:0;background:#1b1f24;color:#fff;font:600 12px Pretendard,sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.25);white-space:nowrap;cursor:pointer}
+.bz svg{width:14px;height:14px}
+.bmore{flex:none;align-self:flex-start;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.92);font:500 11.5px Pretendard,sans-serif;color:#5b6470;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+/* 크기 버튼 */
+#szb{flex-direction:column;gap:1px;color:var(--ink)} #szb b{font:800 15px/1 Pretendard,sans-serif} #szb small{font:600 8.5px/1 Pretendard,sans-serif;color:var(--sub)}
+/* ===== 크게 보기(어르신용): 미니보다 한 단계 큼 ===== */
+body.big .gb{height:36px;font-size:13.5px;gap:6px} body.big .cbtn{height:42px;font-size:15px} body.big .cbtn i{height:25px;line-height:25px;font-size:13px;border-radius:13px} body.big .gb{padding:0 13px 0 10px} body.big .gb svg{width:17px;height:17px} body.big .cbtn svg{width:20px;height:20px}
+body.big .sb,body.big .rb{height:34px;font-size:13.5px} body.big .sb{padding:0 12px 0 5px} body.big .sb .ck{width:24px;height:24px} body.big .sb .ck svg{width:14px;height:14px}
+body.big .rb .rd{width:16px;height:16px} body.big .ccol{gap:6px}
+body.big .chip{font-size:13px;padding:7px 12px} body.big .chip .dot{width:10px;height:10px} body.big .status{gap:6px}
+body.big .search input{font-size:15px} body.big .scope button,body.big .count,body.big .sortseg button{font-size:13px}
+body.big .item .nm{font-size:15.5px} body.big .item .cg,body.big .item .ad{font-size:13px} body.big .item .ds{font-size:13px} body.big .item .badge{font-size:12px}
+body.big .empty,body.big .sec,body.big .nores,body.big .morebtn{font-size:13.5px}
+body.big .card{font-size:14px} body.big .card h3{font-size:17px} body.big .card .cg{font-size:13.5px}
+body.big .mp .pl b{font-size:12.5px} body.big .mp .pl small{font-size:10.5px}
+body.big .mp .pc{width:28px;height:28px} body.big .mp .pc svg{width:16px;height:16px}
+body.big .bi{height:33px;font-size:13.5px} body.big .bsc{max-height:197px}
+
+.fakebar{align-self:flex-end;margin-top:2px;background:#e5484d;color:#fff;font:700 11.5px/1 Pretendard,sans-serif;padding:6px 10px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.item .pr2{grid-row:1 / span 3;grid-column:3;text-align:right;align-self:center;white-space:nowrap} .item .pr2 b{font-size:15px} .item .pr2 small{font-size:12px;color:var(--sub)} .item .pr2 i{display:block;font-style:normal;font-size:12px;color:var(--sub)}
+/* 대분류 '전체' · '전체' 켜진 동안 기억된 대분류는 흐리게 */
+.gb.all{font-weight:700}
+.gb.mem{opacity:.42}
 </style>
 </head>
 <body>
@@ -321,9 +451,11 @@ function dotSvg(color,big){
 }
 // 고른 유종을 파는 곳만: 오피넷 가격이 있으면 그걸로, 없으면 앱 분류(주유소/충전소)로 판단
 function sells(p){ const s=p.o&&PR[p.o]; if(s&&s.p&&Object.keys(s.p).length) return !!s.p[state.fuel]; return state.fuel==='K015' ? p.t==='충전소' : p.t!=='충전소'; }
+// 검색: 띄어쓰기 무시('유성 온천역'='유성온천역'), 낱말이 여러 개면 모두 들어간 곳(2026-12-04)
+const qToks=()=>state.q.split(/\s+/).filter(Boolean), qHit=h=>{ h=h.replace(/\s+/g,''); return qToks().every(t=>h.includes(t)); };
 function visible(p){
   if(!state[p.c] || !sells(p)) return false;
-  if(state.q){ const h=(p.n+' '+p.kn+' '+(p.nn||'')+' '+p.a+' '+p.ap+' '+p.g+' '+(p.dn||'')+' '+p.rec.map(r=>r.name).join(' ')).toLowerCase(); if(!h.includes(state.q)) return false; }
+  if(state.q){ const h=(p.n+' '+p.kn+' '+(p.nn||'')+' '+p.a+' '+p.ap+' '+p.g+' '+(p.dn||'')+' '+p.rec.map(r=>r.name).join(' ')).toLowerCase(); if(!qHit(h)) return false; }
   return true;
 }
 let map, overlay, markers=[], imgs={}, imgsBig={}, selI=-1;
@@ -391,7 +523,7 @@ function layoutLabels(){
   const proj=map.getProjection(), mw=document.querySelector('.mapwrap').getBoundingClientRect();
   const top=0; let bot=mw.height; if(innerWidth<=820) bot=Math.min(bot, panelEl().getBoundingClientRect().top-mw.top);
   // 지도 위에 떠 있는 제목·유종·상태·버튼 자리는 피해서 놓아요
-  const ui=[...document.querySelectorAll('.pill,.bar,.status,.ctrls')].map(e=>{const r=e.getBoundingClientRect(); return {x1:r.left-mw.left-4,y1:r.top-mw.top-4,x2:r.right-mw.left+4,y2:r.bottom-mw.top+4};}).filter(r=>r.x2>r.x1);
+  const ui=[...document.querySelectorAll('.pill,.bar,.status,.ctrls,.cbtn:not([hidden]),.cats:not([hidden]) .ccol:not([hidden])')].map(e=>{const r=e.getBoundingClientRect(); return {x1:r.left-mw.left-4,y1:r.top-mw.top-4,x2:r.right-mw.left+4,y2:r.bottom-mw.top+4};}).filter(r=>r.x2>r.x1);
   const hitUI=(b)=>ui.some(o=>b.x1<o.x2&&b.x2>o.x1&&b.y1<o.y2&&b.y2>o.y1);
   const cand=[];
   DATA.forEach((p,i)=>{ if(!visible(p)) return; const pr=priceOf(p); if(!pr) return;
@@ -425,7 +557,7 @@ function fitCard(){ const c=document.querySelector('.card'); if(!c||!map.panBy) 
   let dx=0, dy=0; if(r.top<top) dy=r.top-top; else if(r.bottom>bot) dy=r.bottom-bot;
   if(r.left<mw.left+8) dx=r.left-mw.left-8; else if(r.right>mw.right-8) dx=r.right-mw.right+8;
   if(dx||dy) map.panBy(dx,dy); }
-function infoHtml(){ return `<b>온통대전 앱의 캐시백 표시를 옮긴 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요.<br>가맹점: 앱 표시 기준 2026-11-05${PU?` · 가격: 오피넷 ${esc(when(PU))}`:''}${FORM?`<br><a href="${reportUrl()}" target="_blank" rel="noopener">정보 제보하기</a>`:''}`; }
+function infoHtml(){ return `<b>온통대전 캐시백 정보를 모은 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요.<br>가맹점 자료 기준 2026-11-18${PU?` · 가격: 오피넷 ${esc(when(PU))}`:''}${FORM?`<br><a href="${reportUrl()}" target="_blank" rel="noopener">정보 제보하기</a>`:''}`; }
 function openCard(i, pan){ userTouched=true;
   const p=DATA[i];
   hideCard(); closeInfo();
@@ -661,7 +793,7 @@ async function talkAct(a){ const ta=document.getElementById('talkText');
 // --- 창 열고 닫기 ---
 let mtab='notice';
 function guideHtml(){ return `<div class="guide">
-<h3>정보 안내</h3><p>캐시백 여부는 온통대전 앱 표시, 기름값은 오피넷 가격을 가져와요.</p><p>실제와 다를 수 있으니 결제 전에 앱이나 매장에서 확인해 주세요.</p>
+<h3>정보 안내</h3><p>캐시백 여부는 온통대전 가맹점 자료, 기름값은 오피넷 가격을 가져와요.</p><p>실제와 다를 수 있으니 결제 전에 앱이나 매장에서 확인해 주세요.</p>
 <h3>게시판</h3><p>자유롭게 써 주세요. 다만 부적절한 글은 운영자가 가릴 수 있어요.</p>
 <h3>개인정보</h3><p>회원가입이 없고, 이름·연락처 같은 개인정보를 요구하지 않아요.</p><p>'내 위치'는 지도를 옮기는 데만 쓰고 저장하지 않아요.</p>
 <h3>문의</h3><p>'운영자에게 말하기' 탭으로 편하게 남겨 주세요.</p></div>`; }
@@ -671,7 +803,7 @@ async function renderModal(top){ const b=document.getElementById('mbody'); const
   b.innerHTML = mtab==='notice' ? noticeHtml() : mtab==='board' ? (b.innerHTML.includes('class="wr"')||b.innerHTML.includes('class="cw"') ? b.innerHTML : '<div class="empty">불러오는 중…</div>') : talkHtml();
   if(mtab==='board') b.innerHTML = await boardHtml();
   for(const k in draft){ const e=document.getElementById(k); if(e&&!e.value) e.value=draft[k]; }
-  b.scrollTop=keep; document.getElementById('mdesc').innerHTML=`<b style="color:var(--ink)">온통대전 앱의 캐시백 표시를 옮긴 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요. 가맹점 앱 표시 기준 2026-11-05${PU?` · 가격 오피넷 ${esc(when(PU))}`:''}`; }
+  b.scrollTop=keep; document.getElementById('mdesc').innerHTML=`<b style="color:var(--ink)">온통대전 캐시백 정보를 모은 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요. 가맹점 자료 기준 2026-11-18${PU?` · 가격 오피넷 ${esc(when(PU))}`:''}`; }
 function openModal(tab){ mtab=tab||(markNoticeDot()?'notice':(mtab||'notice')); bv.post=null; bv.replyTo=null; document.getElementById('modal').hidden=false; closeCard(); renderModal(true); }
 function closeModal(){ document.getElementById('modal').hidden=true; }
 document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal'||e.target.closest('.mx')) return closeModal();
@@ -681,6 +813,429 @@ document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id===
 document.getElementById('guideBtn').addEventListener('click',()=>dlg(guideHtml(),'닫기'));
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&!document.getElementById('modal').hidden&&!document.querySelector('.dlg')) closeModal(); });
 loadNotices();
+</script>
+<script>
+// ===== 전 업종(시험판): 분류 열 · 캐시백 칩 4개 · 마커(핀+상호·묶음·같은 건물) · 리스트/검색 3구역 · 크게 보기 =====
+// 기존 주유소 코드(DATA, state, visible, renderList, render, openCard …) 위에 얹어요. 원본 template.html의 주유소 동작은 그대로.
+(function(){
+const ICONS={"gas-station":"<path d=\"M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-7l-3 -3\"/> <path d=\"M4 20v-14a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v14\"/> <path d=\"M3 20l12 0\"/> <path d=\"M18 7v1a1 1 0 0 0 1 1h1\"/> <path d=\"M4 11l10 0\"/>","tools-kitchen-2":"<path d=\"M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3\"/>","shopping-bag":"<path d=\"M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304\"/> <path d=\"M9 11v-5a3 3 0 0 1 6 0v5\"/>","shopping-cart":"<path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M17 17h-11v-14h-2\"/> <path d=\"M6 5l14 1l-1 7h-13\"/>","scissors":"<path d=\"M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M8.6 8.6l10.4 10.4\"/> <path d=\"M8.6 15.4l10.4 -10.4\"/>","school":"<path d=\"M22 9l-10 -4l-10 4l10 4l10 -4v6\"/> <path d=\"M6 10.6v5.4a6 3 0 0 0 12 0v-5.4\"/>","coffee":"<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\"/> <path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/> <path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/> <path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5\"/> <path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\"/>","home":"<path d=\"M5 12l-2 0l9 -9l9 9l-2 0\"/> <path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7\"/> <path d=\"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6\"/>","first-aid-kit":"<path d=\"M8 8v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2\"/> <path d=\"M4 10a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -8\"/> <path d=\"M10 14h4\"/> <path d=\"M12 12v4\"/>","barbell":"<path d=\"M2 12h1\"/> <path d=\"M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2\"/> <path d=\"M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1\"/> <path d=\"M9 12h6\"/> <path d=\"M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1\"/> <path d=\"M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2\"/> <path d=\"M22 12h-1\"/>","car":"<path d=\"M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5\"/>","paw":"<path d=\"M14.7 13.5c-1.1 -2 -1.441 -2.5 -2.7 -2.5c-1.259 0 -1.736 .755 -2.836 2.747c-.942 1.703 -2.846 1.845 -3.321 3.291c-.097 .265 -.145 .677 -.143 .962c0 1.176 .787 2 1.8 2c1.259 0 3 -1 4.5 -1s3.241 1 4.5 1c1.013 0 1.8 -.823 1.8 -2c0 -.285 -.049 -.697 -.146 -.962c-.475 -1.451 -2.512 -1.835 -3.454 -3.538\"/> <path d=\"M20.188 8.082a1.039 1.039 0 0 0 -.406 -.082h-.015c-.735 .012 -1.56 .75 -1.993 1.866c-.519 1.335 -.28 2.7 .538 3.052c.129 .055 .267 .082 .406 .082c.739 0 1.575 -.742 2.011 -1.866c.516 -1.335 .273 -2.7 -.54 -3.052l-.001 0\"/> <path d=\"M9.474 9c.055 0 .109 0 .163 -.011c.944 -.128 1.533 -1.346 1.32 -2.722c-.203 -1.297 -1.047 -2.267 -1.932 -2.267c-.055 0 -.109 0 -.163 .011c-.944 .128 -1.533 1.346 -1.32 2.722c.204 1.293 1.048 2.267 1.933 2.267\"/> <path d=\"M16.456 6.733c.214 -1.376 -.375 -2.594 -1.32 -2.722a1.164 1.164 0 0 0 -.162 -.011c-.885 0 -1.728 .97 -1.93 2.267c-.214 1.376 .375 2.594 1.32 2.722c.054 .007 .108 .011 .162 .011c.885 0 1.73 -.974 1.93 -2.267\"/> <path d=\"M5.69 12.918c.816 -.352 1.054 -1.719 .536 -3.052c-.436 -1.124 -1.271 -1.866 -2.009 -1.866c-.14 0 -.277 .027 -.407 .082c-.816 .352 -1.054 1.719 -.536 3.052c.436 1.124 1.271 1.866 2.009 1.866c.14 0 .277 -.027 .407 -.082\"/>","bed":"<path d=\"M5 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M22 17v-3h-20\"/> <path d=\"M2 8v9\"/> <path d=\"M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5\"/>","dots":"<path d=\"M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/> <path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/> <path d=\"M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","adjustments-horizontal":"<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M4 6l8 0\"/> <path d=\"M16 6l4 0\"/> <path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M4 12l2 0\"/> <path d=\"M10 12l10 0\"/> <path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M4 18l11 0\"/> <path d=\"M19 18l1 0\"/>","checks":"<path d=\"M7 12l5 5l10 -10\"/> <path d=\"M2 12l5 5m5 -5l5 -5\"/>","buildings":"<path d=\"M4 21v-15c0 -1 1 -2 2 -2h5c1 0 2 1 2 2v15\"/> <path d=\"M16 8h2c1 0 2 1 2 2v11\"/> <path d=\"M3 21h18\"/> <path d=\"M10 12v.01\"/> <path d=\"M10 16v.01\"/> <path d=\"M10 8v.01\"/> <path d=\"M7 12v.01\"/> <path d=\"M7 16v.01\"/> <path d=\"M7 8v.01\"/> <path d=\"M17 12v.01\"/> <path d=\"M17 16v.01\"/>","bowl-chopsticks":"<path d=\"M4 11h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1\"/> <path d=\"M19 7l-14 1\"/> <path d=\"M19 2l-14 3\"/>","pepper":"<path d=\"M13 11c0 2.21 -2.239 4 -5 4s-5 -1.79 -5 -4a8 8 0 1 0 16 0a3 3 0 0 0 -6 0\"/> <path d=\"M16 8c0 -2 2 -4 4 -4\"/>","meat":"<path d=\"M13.62 8.382l1.966 -1.967a2 2 0 1 1 3.414 -1.415a2 2 0 1 1 -1.413 3.414l-1.82 1.821\"/> <path d=\"M5.904 18.596c2.733 2.734 5.9 4 7.07 2.829c1.172 -1.172 -.094 -4.338 -2.828 -7.071c-2.733 -2.734 -5.9 -4 -7.07 -2.829c-1.172 1.172 .094 4.338 2.828 7.071\"/> <path d=\"M7.5 16l1 1\"/> <path d=\"M12.975 21.425c3.905 -3.906 4.855 -9.288 2.121 -12.021c-2.733 -2.734 -8.115 -1.784 -12.02 2.121\"/>","bowl":"<path d=\"M4 8h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1\"/>","fish":"<path d=\"M16.69 7.44a6.973 6.973 0 0 0 -1.69 4.56c0 1.747 .64 3.345 1.699 4.571\"/> <path d=\"M2 9.504c7.715 8.647 14.75 10.265 20 2.498c-5.25 -7.761 -12.285 -6.142 -20 2.504\"/> <path d=\"M18 11v.01\"/> <path d=\"M11.5 10.5c-.667 1 -.667 2 0 3\"/>","pizza":"<path d=\"M12 21.5c-3.04 0 -5.952 -.714 -8.5 -1.983l8.5 -16.517l8.5 16.517a19.09 19.09 0 0 1 -8.5 1.983\"/> <path d=\"M5.38 15.866a14.94 14.94 0 0 0 6.815 1.634a14.944 14.944 0 0 0 6.502 -1.479\"/> <path d=\"M13 11.01v-.01\"/> <path d=\"M11 14v-.01\"/>","burger":"<path d=\"M4 15h16a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4\"/> <path d=\"M12 4c3.783 0 6.953 2.133 7.786 5h-15.572c.833 -2.867 4.003 -5 7.786 -5\"/> <path d=\"M5 12h14\"/>","beer":"<path d=\"M9 21h6a1 1 0 0 0 1 -1v-3.625c0 -1.397 .29 -2.775 .845 -4.025l.31 -.7c.556 -1.25 .845 -2.253 .845 -3.65v-4a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1v4c0 1.397 .29 2.4 .845 3.65l.31 .7a9.931 9.931 0 0 1 .845 4.025v3.625a1 1 0 0 0 1 1\"/> <path d=\"M6 8h12\"/>","chef-hat":"<path d=\"M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 7.126h-12v-7.126a4 4 0 1 1 2.092 -7.723a4 4 0 0 1 3.908 -3.151\"/> <path d=\"M6.161 17.009l11.839 -.009\"/>","shirt":"<path d=\"M15 4l6 2v5h-3v8a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-8h-3v-5l6 -2a3 3 0 0 0 6 0\"/>","armchair":"<path d=\"M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2\"/> <path d=\"M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5\"/> <path d=\"M6 19v2\"/> <path d=\"M18 19v2\"/>","shoe":"<path d=\"M4 6h5.426a1 1 0 0 1 .863 .496l1.064 1.823a3 3 0 0 0 1.896 1.407l4.677 1.114a4 4 0 0 1 3.074 3.89v2.27a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1\"/> <path d=\"M14 13l1 -2\"/> <path d=\"M8 18v-1a4 4 0 0 0 -4 -4h-1\"/> <path d=\"M10 12l1.5 -3\"/>","device-mobile":"<path d=\"M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14\"/> <path d=\"M11 4h2\"/> <path d=\"M12 17v.01\"/>","flower":"<path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M12 2a3 3 0 0 1 3 3c0 .562 -.259 1.442 -.776 2.64l-.724 1.36l1.76 -1.893c.499 -.6 .922 -1 1.27 -1.205a2.968 2.968 0 0 1 4.07 1.099a3.011 3.011 0 0 1 -1.09 4.098c-.374 .217 -.99 .396 -1.846 .535l-2.664 .366l2.4 .326c1 .145 1.698 .337 2.11 .576a3.011 3.011 0 0 1 1.09 4.098a2.968 2.968 0 0 1 -4.07 1.098c-.348 -.202 -.771 -.604 -1.27 -1.205l-1.76 -1.893l.724 1.36c.516 1.199 .776 2.079 .776 2.64a3 3 0 0 1 -6 0c0 -.562 .259 -1.442 .776 -2.64l.724 -1.36l-1.76 1.893c-.499 .601 -.922 1 -1.27 1.205a2.968 2.968 0 0 1 -4.07 -1.098a3.011 3.011 0 0 1 1.09 -4.098c.374 -.218 .99 -.396 1.846 -.536l2.664 -.366l-2.4 -.325c-1 -.145 -1.698 -.337 -2.11 -.576a3.011 3.011 0 0 1 -1.09 -4.099a2.968 2.968 0 0 1 4.07 -1.099c.348 .203 .771 .604 1.27 1.205l1.76 1.894c-1 -2.292 -1.5 -3.625 -1.5 -4a3 3 0 0 1 3 -3\"/>","bike":"<path d=\"M2 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/> <path d=\"M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/> <path d=\"M12 19v-4l-3 -3l5 -4l2 3h3\"/> <path d=\"M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/>","eyeglass":"<path d=\"M8 4h-2l-3 10\"/> <path d=\"M16 4h2l3 10\"/> <path d=\"M10 16l4 0\"/> <path d=\"M21 16.5a3.5 3.5 0 0 1 -7 0v-2.5h7v2.5\"/> <path d=\"M10 16.5a3.5 3.5 0 0 1 -7 0v-2.5h7v2.5\"/>","horse-toy":"<path d=\"M3.5 17.5c5.667 4.667 11.333 4.667 17 0\"/> <path d=\"M19 18.5l-2 -8.5l1 -2l2 1l1.5 -1.5l-2.5 -4.5c-5.052 .218 -5.99 3.133 -7 6h-6a3 3 0 0 0 -3 3\"/> <path d=\"M5 18.5l2 -9.5\"/> <path d=\"M8 20l2 -5h4l2 5\"/>","gift":"<path d=\"M3 9a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -2\"/> <path d=\"M12 8l0 13\"/> <path d=\"M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7\"/> <path d=\"M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5\"/>","building-store":"<path d=\"M3 21l18 0\"/> <path d=\"M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4\"/> <path d=\"M5 21l0 -10.15\"/> <path d=\"M19 21l0 -10.15\"/> <path d=\"M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4\"/>","apple":"<path d=\"M4 11.319c0 3.102 .444 5.319 2.222 7.978c1.351 1.797 3.156 2.247 5.08 .988c.426 -.268 .97 -.268 1.397 0c1.923 1.26 3.728 .809 5.079 -.988c1.778 -2.66 2.222 -4.876 2.222 -7.977c0 -2.661 -1.99 -5.32 -4.444 -5.32c-1.267 0 -2.41 .693 -3.22 1.44a.5 .5 0 0 1 -.672 0c-.809 -.746 -1.953 -1.44 -3.22 -1.44c-2.454 0 -4.444 2.66 -4.444 5.319\"/> <path d=\"M7 12c0 -1.47 .454 -2.34 1.5 -3\"/> <path d=\"M12 7c0 -1.2 .867 -4 3 -4\"/>","leaf":"<path d=\"M5 21c.5 -4.5 2.5 -8 7 -10\"/> <path d=\"M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3l.014 0\"/>","bottle":"<path d=\"M10 5h4v-2a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1v2\"/> <path d=\"M14 3.5c0 1.626 .507 3.212 1.45 4.537l.05 .07a8.093 8.093 0 0 1 1.5 4.694v6.199a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-6.2c0 -1.682 .524 -3.322 1.5 -4.693l.05 -.07a7.823 7.823 0 0 0 1.45 -4.537\"/> <path d=\"M7 14.803a2.4 2.4 0 0 0 1 -.803a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 1 -.805\"/>","basket":"<path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/> <path d=\"M5.001 8h13.999a2 2 0 0 1 1.977 2.304l-1.255 7.152a3 3 0 0 1 -2.966 2.544h-9.512a3 3 0 0 1 -2.965 -2.544l-1.255 -7.152a2 2 0 0 1 1.977 -2.304\"/> <path d=\"M17 10l-2 -6\"/> <path d=\"M7 10l2 -6\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","perfume":"<path d=\"M10 6v3\"/> <path d=\"M14 6v3\"/> <path d=\"M5 11a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -8\"/> <path d=\"M10 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M9 3h6v3h-6l0 -3\"/>","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/> <path d=\"M13.5 6.5l4 4\"/>","palette":"<path d=\"M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25\"/> <path d=\"M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/> <path d=\"M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/> <path d=\"M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","karate":"<path d=\"M3 9l4.5 1l3 2.5\"/> <path d=\"M13 21v-8l3 -5.5\"/> <path d=\"M8 4.5l4 2l4 1l4 3.5l-2 3.5\"/> <path d=\"M15.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/>","language":"<path d=\"M9 6.371c0 4.418 -2.239 6.629 -5 6.629\"/> <path d=\"M4 6.371h7\"/> <path d=\"M5 9c0 2.144 2.252 3.908 6 4\"/> <path d=\"M12 20l4 -9l4 9\"/> <path d=\"M19.1 18h-6.2\"/> <path d=\"M6.694 3l.793 .582\"/>","baby-carriage":"<path d=\"M6 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M16 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M2 5h2.5l1.632 4.897a6 6 0 0 0 5.693 4.103h2.675a5.5 5.5 0 0 0 0 -11h-.5v6\"/> <path d=\"M6 9h14\"/> <path d=\"M9 17l1 -3\"/> <path d=\"M16 14l1 3\"/>","books":"<path d=\"M5 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14\"/> <path d=\"M9 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14\"/> <path d=\"M5 8h4\"/> <path d=\"M9 16h4\"/> <path d=\"M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041\"/> <path d=\"M14 9l4 -1\"/> <path d=\"M16 16l3.923 -.98\"/>","bread":"<path d=\"M18 4a3 3 0 0 1 2 5.235v8.765a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8.764a3 3 0 0 1 1.824 -5.231h12.176v-.005\"/>","ice-cream":"<path d=\"M12 21.5v-4.5\"/> <path d=\"M8 17h8v-10a4 4 0 1 0 -8 0v10\"/> <path d=\"M8 10.5l8 -3.5\"/> <path d=\"M8 14.5l8 -3.5\"/>","wash-machine":"<path d=\"M5 5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -14\"/> <path d=\"M8 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/> <path d=\"M8 6h.01\"/> <path d=\"M11 6h.01\"/> <path d=\"M14 6h2\"/> <path d=\"M8 14c1.333 -.667 2.667 -.667 4 0c1.333 .667 2.667 .667 4 0\"/>","tools":"<path d=\"M3 21h4l13 -13a1.5 1.5 0 0 0 -4 -4l-13 13v4\"/> <path d=\"M14.5 5.5l4 4\"/> <path d=\"M12 8l-5 -5l-4 4l5 5\"/> <path d=\"M7 8l-1.5 1.5\"/> <path d=\"M16 12l5 5l-4 4l-5 -5\"/> <path d=\"M16 17l-1.5 1.5\"/>","camera":"<path d=\"M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2\"/> <path d=\"M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/>","home-dollar":"<path d=\"M19 10l-7 -7l-9 9h2v7a2 2 0 0 0 2 2h6\"/> <path d=\"M9 21v-6a2 2 0 0 1 2 -2h2c.387 0 .748 .11 1.054 .3\"/> <path d=\"M21 15h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5\"/> <path d=\"M19 21v1m0 -8v1\"/>","rings":"<path d=\"M4 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M14 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M7 15v-11\"/> <path d=\"M17 15v-11\"/> <path d=\"M3 4h18\"/>","users":"<path d=\"M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/> <path d=\"M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\"/> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/> <path d=\"M21 21v-2a4 4 0 0 0 -3 -3.85\"/>","pill":"<path d=\"M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7\"/> <path d=\"M8.5 8.5l7 7\"/>","stethoscope":"<path d=\"M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1\"/> <path d=\"M8 15a6 6 0 1 0 12 0v-3\"/> <path d=\"M11 3v2\"/> <path d=\"M6 3v2\"/> <path d=\"M18 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/>","dental":"<path d=\"M12 5.5c-1.074 -.586 -2.583 -1.5 -4 -1.5c-2.1 0 -4 1.247 -4 5c0 4.899 1.056 8.41 2.671 10.537c.573 .756 1.97 .521 2.567 -.236c.398 -.505 .819 -1.439 1.262 -2.801c.292 -.771 .892 -1.504 1.5 -1.5c.602 0 1.21 .737 1.5 1.5c.443 1.362 .864 2.295 1.262 2.8c.597 .759 2 .993 2.567 .237c1.615 -2.127 2.671 -5.637 2.671 -10.537c0 -3.74 -1.908 -5 -4 -5c-1.423 0 -2.92 .911 -4 1.5\"/> <path d=\"M12 5.5l3 1.5\"/>","needle":"<path d=\"M3 21c-.667 -.667 3.262 -6.236 11.785 -16.709a3.5 3.5 0 1 1 5.078 4.791c-10.575 8.612 -16.196 12.585 -16.863 11.918\"/> <path d=\"M17.5 6.5l-1 1\"/>","heartbeat":"<path d=\"M19.5 13.572l-7.5 7.428l-2.896 -2.868m-6.117 -8.104a5 5 0 0 1 9.013 -3.022a5 5 0 1 1 7.5 6.572\"/> <path d=\"M3 13h2l2 3l2 -6l1 3h3\"/>","baby-bottle":"<path d=\"M5 10h14\"/> <path d=\"M12 2v2\"/> <path d=\"M12 4a5 5 0 0 1 5 5v11a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-11a5 5 0 0 1 5 -5\"/>","golf":"<path d=\"M12 18v-15l7 4l-7 4\"/> <path d=\"M9 17.67c-.62 .36 -1 .82 -1 1.33c0 1.1 1.8 2 4 2s4 -.9 4 -2c0 -.5 -.38 -.97 -1 -1.33\"/>","circle-number-8":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M12 12h-1a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-2a1 1 0 0 0 -1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1\"/>","microphone-2":"<path d=\"M15 12.9a5 5 0 1 0 -3.902 -3.9\"/> <path d=\"M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515\"/>","bath":"<path d=\"M4 12h16a1 1 0 0 1 1 1v3a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-3a1 1 0 0 1 1 -1\"/> <path d=\"M6 12v-7a2 2 0 0 1 2 -2h3v2.25\"/> <path d=\"M4 21l1 -1.5\"/> <path d=\"M20 21l-1 -1.5\"/>","movie":"<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/> <path d=\"M8 4l0 16\"/> <path d=\"M16 4l0 16\"/> <path d=\"M4 8l4 0\"/> <path d=\"M4 16l4 0\"/> <path d=\"M4 12l16 0\"/> <path d=\"M16 8l4 0\"/> <path d=\"M16 16l4 0\"/>","device-gamepad-2":"<path d=\"M12 5h3.5a5 5 0 0 1 0 10h-5.5l-4.015 4.227a2.3 2.3 0 0 1 -3.923 -2.035l1.634 -8.173a5 5 0 0 1 4.904 -4.019h3.4\"/> <path d=\"M14 15l4.07 4.284a2.3 2.3 0 0 0 3.925 -2.023l-1.6 -8.232\"/> <path d=\"M8 9v2\"/> <path d=\"M7 10h2\"/> <path d=\"M14 10h2\"/>","tool":"<path d=\"M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5\"/>","droplets":"<path d=\"M4.072 20.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798\"/> <path d=\"M16.072 20.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798\"/> <path d=\"M10.072 10.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798l.001 0\"/>","wheel":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M3 12h6\"/> <path d=\"M15 12h6\"/> <path d=\"M13.6 9.4l3.4 -4.8\"/> <path d=\"M10.4 14.6l-3.4 4.8\"/> <path d=\"M7 4.6l3.4 4.8\"/> <path d=\"M13.6 14.6l3.4 4.8\"/>","parking":"<path d=\"M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14\"/> <path d=\"M10 16v-8h2.667c.736 0 1.333 .895 1.333 2s-.597 2 -1.333 2h-2.667\"/>","charging-pile":"<path d=\"M18 7l-1 1\"/> <path d=\"M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-7l-3 -3\"/> <path d=\"M4 20v-14a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v14\"/> <path d=\"M9 11.5l-1.5 2.5h3l-1.5 2.5\"/> <path d=\"M3 20l12 0\"/> <path d=\"M4 8l10 0\"/>","motorbike":"<path d=\"M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M16 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M7.5 14h5l4 -4h-10.5m1.5 4l4 -4\"/> <path d=\"M13 6h2l1.5 3l2 4\"/>","dog":"<path d=\"M11 5h2\"/> <path d=\"M19 12c-.667 5.333 -2.333 8 -5 8h-4c-2.667 0 -4.333 -2.667 -5 -8\"/> <path d=\"M11 16c0 .667 .333 1 1 1s1 -.333 1 -1h-2\"/> <path d=\"M12 18v2\"/> <path d=\"M10 11v.01\"/> <path d=\"M14 11v.01\"/> <path d=\"M5 4l6 .97l-6.238 6.688a1.021 1.021 0 0 1 -1.41 .111a.953 .953 0 0 1 -.327 -.954l1.975 -6.815\"/> <path d=\"M19 4l-6 .97l6.238 6.688c.358 .408 .989 .458 1.41 .111a.953 .953 0 0 0 .327 -.954l-1.975 -6.815\"/>","vaccine":"<path d=\"M17 3l4 4\"/> <path d=\"M19 5l-4.5 4.5\"/> <path d=\"M11.5 6.5l6 6\"/> <path d=\"M16.5 11.5l-6.5 6.5h-4v-4l6.5 -6.5\"/> <path d=\"M7.5 12.5l1.5 1.5\"/> <path d=\"M10.5 9.5l1.5 1.5\"/> <path d=\"M3 21l3 -3\"/>","zoom":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/> <path d=\"M21 21l-6 -6\"/>","cake-roll":"<path d=\"M12 15c-4.97 0 -9 -2.462 -9 -5.5s4.03 -5.5 9 -5.5s9 2.462 9 5.5s-4.03 5.5 -9 5.5\" />\n  <path d=\"M12 6.97c3 0 4 1.036 4 1.979c0 2.805 -8 2.969 -8 -.99c0 -2.11 1.5 -3.959 4 -3.959\" />\n  <path d=\"M21 9.333v5.334c0 2.945 -4.03 5.333 -9 5.333c-4.97 0 -9 -2.388 -9 -5.333v-5.334\" />"};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||ICONS.dots}</svg>`;
+const GAS='주유·충전';
+// 순서·이름 = pipeline/odt_taxonomy.py의 ORDER·T (2026-11-14 확정)
+const CATS=[[GAS,'gas-station',null],
+ ['음식점','tools-kitchen-2',{'한식':'bowl-chopsticks','중식':'bowl','일식':'fish','양식':'pizza','분식':'cake-roll','치킨':'meat','패스트푸드':'burger','술집':'beer','뷔페·연회':'chef-hat','기타 음식점':'tools-kitchen-2'}],
+ ['카페·디저트','coffee',{'카페':'coffee','빵·떡':'bread','아이스크림':'ice-cream'}],
+ ['마트·식품','shopping-cart',{'편의점':'building-store','슈퍼·마트':'shopping-cart','정육·수산·청과':'apple','건강식품':'leaf','기타 식품':'basket'}],
+ ['병원·약국','first-aid-kit',{'약국':'pill','의원·병원':'stethoscope','치과':'dental','한의원':'needle','의료기기·기타':'heartbeat'}],
+ ['학원·교육','school',{'입시·보습':'pencil','예체능':'palette','태권도·무술':'karate','외국어':'language','유치원':'baby-carriage','서점·문구':'books','기타 학원':'school'}],
+ ['미용','scissors',{'미용실':'scissors','피부·체형관리':'sparkles','화장품':'perfume'}],
+ ['쇼핑','shopping-bag',{'옷':'shirt','신발·가방':'shoe','안경':'eyeglass','가전·휴대폰':'device-mobile','가구·인테리어':'armchair','스포츠·자전거':'bike','꽃집':'flower','완구·취미':'horse-toy','기타 상품':'gift'}],
+ ['생활서비스','home',{'세탁':'wash-machine','수리·수선':'tools','사진관':'camera','부동산·법무':'home-dollar','기타 서비스':'users'}],
+ ['운동·여가','barbell',{'헬스·운동':'barbell','사우나·찜질방':'bath','노래방':'microphone-2','골프':'golf','당구':'circle-number-8','기타 여가':'device-gamepad-2'}],
+ ['자동차','car',{'정비':'tool','세차':'droplets','부품·타이어':'wheel','주차·충전·렌트':'parking','중고차·오토바이':'motorbike'}],
+ ['반려동물','paw',{'동물병원':'vaccine','용품·미용':'dog'}],
+ ['숙박','bed',{'숙박':'bed'}],
+ ['기타','dots',{'건축·설비':'buildings','운송·택시':'car','기타':'dots'}]];
+const GI=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
+const SUBN=Object.fromEntries(CATS.map(c=>[c[0],c[2]&&Object.keys(c[2])]));
+const SICON=Object.assign({},...CATS.map(c=>c[2]||{}));
+const FUELS=[['B027','휘발유'],['D047','경유'],['K015','LPG']];
+const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LSG=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(_){ return null; } }, LSS=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} };
+const la=ll=>ll.getLat?ll.getLat():ll.lat(), lo=ll=>ll.getLng?ll.getLng():ll.lng();
+
+// ---- 크기: 미니가 기본, '크게 보기'는 기억 ----
+let BIG=LSG('big')===true;
+document.body.classList.toggle('mini',!BIG); document.body.classList.toggle('big',BIG);
+
+// ---- 분류 상태(기억). 켤 때마다 대분류 열 펼침·소분류 열 안 보임 ----
+const U=Object.assign({sel:[],subs:{},all:{},fuel:null,every:false,lastFuel:null},LSG('cat')||{}); U.cur=null; U.open=true;
+// 처음(분류 기록 없음): 지금 본 사이트처럼 '주유·충전'+유종으로 시작(예전 사용자가 빈 지도 안 보게, 2026-11-14 A안)
+if(!LSG('cat')){ const sp=LSG('pref'), f=sp&&['B027','D047','K015'].includes(sp.fuel)?sp.fuel:'B027'; U.sel=[GAS]; U.fuel=f; U.lastFuel=f; }
+// 저장값이 깨졌어도 멈추지 않게(없는 유종 버림)
+if(!FUELS.some(f=>f[0]===U.fuel)) U.fuel=null; if(!FUELS.some(f=>f[0]===U.lastFuel)) U.lastFuel=null;
+if(!Array.isArray(U.sel)) U.sel=[]; if(!U.subs||typeof U.subs!=='object') U.subs={}; if(!U.all||typeof U.all!=='object') U.all={};
+// 분류 이름이 바뀐 뒤 예전에 저장된 선택 정리(없어진 대분류·소분류 이름 버림)
+U.sel=U.sel.filter(g=>CATS.some(c=>c[0]===g)); for(const g in U.subs){ const ok=CATS.find(c=>c[0]===g); U.subs[g]=ok&&ok[2]?U.subs[g].filter(s=>s in ok[2]):[]; }
+const saveU=()=>LSS('cat',{sel:U.sel,subs:U.subs,all:U.all,fuel:U.fuel,every:U.every,lastFuel:U.lastFuel});
+// 대분류 '전체'(U.every): 모든 가맹점. 켜져 있는 동안 다른 대분류 선택은 흐리게 기억
+const gasOn=()=>U.every||(U.sel.includes(GAS)&&!!U.fuel);
+const noFuel=()=>U.every&&!U.fuel;   // '전체'인데 유종을 안 고름 → 주유소는 핀+상호만(가격 없음)
+if(U.fuel) state.fuel=U.fuel;
+// 소분류가 하나도 없는 대분류는 '지금 보고 있는' 것 말고는 선택에서 뺌(연한 청록 안 남게)
+// 소분류가 하나뿐인 대분류(숙박 등): 소분류 열만 안 띄움. 켜고 끄기·짙은/반투명 녹색은 다른 대분류와 같음
+const ONE=g=>g!==GAS&&SUBN[g]&&SUBN[g].length===1;
+const hasSub=g=>g===GAS?!!U.fuel:!!(U.all[g]||(U.subs[g]||[]).length);
+const prune=()=>{ if(U.every) return; U.sel=U.sel.filter(g=>g===U.cur||hasSub(g)); };
+prune();
+
+// ---- 데이터: 대분류별 파일을 고를 때 불러옴 ----
+let META=null; const ROWS={}, LOADING={};
+const gIdx=g=>META?META.groups.indexOf(g):-1;
+function subId(g,s){ return META.subIdx[g+'|'+s]; }
+function ensure(gs){ if(!META) return Promise.resolve(); return Promise.all(gs.map(g=>{ const i=gIdx(g); if(i<0||ROWS[i]) return null;
+  return LOADING[i]||(LOADING[i]=fetch(`odt/g${i}.json?v=${META.base}-${META.rev||1}`).then(r=>r.json()).then(rows=>{ const cb=!!META.cb; ROWS[i]=rows.map((r,k)=>({n:r[0],a:r[1],x:r[2],y:r[3],c:cb?CBC[r[4]]||'prep':'prep',s:r.slice(cb?5:4),g:i,k,o:i*100000+k,lq:(r[0]+r[1]).toLowerCase().replace(/\s+/g,'')})); VER++; }).catch(()=>{ delete LOADING[i]; })); })); }   // 실패하면 다음에 다시 불러옴
+// 캐시백 상태(2026-11-18 시 자료부터 g파일 5번째 칸): 1 제공·0 미제공·-1 파악 중. 칩(제공·미제공·확인 필요·파악 중)으로 거름
+const CBC={1:'ok',0:'no','-1':'prep'}, stOn=r=>!!state[r.c];
+// o = 원래 차례(대분류 번호→줄 번호), lq = 검색용 소문자 '상호주소'(띄어쓰기 뺌, 매번 만들지 않게 미리)
+const lqHit=(r,T)=>T.every(t=>r.lq.includes(t));
+const activeSubs=()=>{ const S=new Set(); if(!META) return S; if(U.every){ META.subs.forEach((_,i)=>S.add(i)); return S; } U.sel.forEach(g=>{ if(g===GAS) return; (U.all[g]?SUBN[g]:(U.subs[g]||[])).forEach(s=>{ const id=subId(g,s); if(id!=null) S.add(id); }); }); return S; };
+const subName=id=>META.subs[id][1], grpName=id=>META.groups[META.subs[id][0]];
+const catLine=r=>r.s.map(id=>ONE(grpName(id))?e(grpName(id)):`${e(grpName(id))}<s>›</s>${e(subName(id))}`).join('<s>·</s>');
+let VER=0, RA={v:-1};   // VER: 불러온 데이터가 바뀔 때마다 +1
+// 고른 업종의 가게 전부(원래 차례). 같은 선택·같은 데이터면 지난 결과를 그대로 씀
+function rowsActive(){ const S=activeSubs(); if(!S.size) return []; const key=[...S].join(','); if(RA.v===VER&&RA.key===key) return RA.out;
+  const out=[]; for(const i in ROWS){ for(const r of ROWS[i]) if(r.s.some(id=>S.has(id))) out.push(r); } RA={v:VER,key,out}; return out; }
+// ---- 위치별 색인: 대전을 약 550m 칸으로 나눠 칸마다 가게 목록. 화면 안 칸만 보면 됨 ----
+const IX={v:-1};
+function index(){ if(IX.v===VER) return IX; const all=[]; for(const i in ROWS) for(const r of ROWS[i]) all.push(r);
+  let s=90,n=-90,w=180,ea=-180; for(const r of all){ if(r.y<s)s=r.y; if(r.y>n)n=r.y; if(r.x<w)w=r.x; if(r.x>ea)ea=r.x; }
+  const DY=.005, DX=.006, ny=all.length?Math.floor((n-s)/DY)+1:0, nx=all.length?Math.floor((ea-w)/DX)+1:0, cells=new Array(nx*ny);
+  for(const r of all){ const c=Math.floor((r.y-s)/DY)*nx+Math.floor((r.x-w)/DX); (cells[c]||(cells[c]=[])).push(r); }
+  return Object.assign(IX,{v:VER,all,s,w,DY,DX,nx,ny,cells}); }
+// 상자 B 안의 가게(모든 업종, 원래 차례). 화면이 대전 절반 넘게 덮으면 칸 대신 그냥 차례로 훑음
+function rowsIn(B){ const X=index(); if(!X.all.length) return [];
+  const y0=Math.max(0,Math.floor((B.s-X.s)/X.DY)), y1=Math.min(X.ny-1,Math.floor((B.n-X.s)/X.DY)), x0=Math.max(0,Math.floor((B.w-X.w)/X.DX)), x1=Math.min(X.nx-1,Math.floor((B.e-X.w)/X.DX));
+  if(y0>y1||x0>x1) return [];
+  const inb=r=>!(r.y>B.n||r.y<B.s||r.x<B.w||r.x>B.e);
+  let n=0; for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const c=X.cells[y*X.nx+x]; if(c) n+=c.length; }
+  if(n*4>X.all.length) return X.all.filter(inb);   // 화면 안 칸에 가게가 1/4 넘게 있으면 칸 대신 그냥 차례로(다시 줄 세우는 게 더 느림)
+  const out=[]; for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const c=X.cells[y*X.nx+x]; if(c) for(const r of c) if(inb(r)) out.push(r); }
+  return out.sort((a,b)=>a.o-b.o); }
+// 앞쪽 n개만 골라 정렬(전체를 정렬한 뒤 앞 n개를 자른 것과 똑같은 결과: 값이 같으면 원래 차례)
+function topK(arr,n,f1,f2){ const N=arr.length; n=Math.min(n,N); if(n<=0) return [];
+  const a=new Float64Array(N), b=new Float64Array(N); for(let i=0;i<N;i++){ a[i]=f1(arr[i]); b[i]=f2(arr[i]); }
+  const lt=(i,j)=>a[i]<a[j]||(a[i]===a[j]&&(b[i]<b[j]||(b[i]===b[j]&&i<j)));   // i가 j보다 앞
+  const H=[], sw=(p,q)=>{ const t=H[p]; H[p]=H[q]; H[q]=t; };   // H[0] = 지금 고른 것 중 맨 뒤
+  for(let i=0;i<N;i++){
+    if(H.length<n){ H.push(i); let k=H.length-1; while(k){ const p=(k-1)>>1; if(lt(H[p],H[k])){ sw(p,k); k=p; } else break; } }
+    else if(lt(i,H[0])){ H[0]=i; let k=0; for(;;){ const l=2*k+1, r=l+1; let m=k; if(l<n&&lt(H[m],H[l])) m=l; if(r<n&&lt(H[m],H[r])) m=r; if(m===k) break; sw(m,k); k=m; } } }
+  return H.sort((i,j)=>lt(i,j)?-1:1).map(i=>arr[i]); }
+const iconOf=(r,S)=>{ if(r.gas!=null) return 'gas-station'; const id=(S&&r.s.find(x=>S.has(x)))??r.s[0]; return SICON[subName(id)]||'dots'; };
+// 주유소를 다른 업종과 같이 고르면: 주유소도 같은 묶음에 넣음(혼자 남으면 핀+상호+가격). 주유만이면 기존 가격 말풍선 방식
+const mixed=()=>gasOn()&&activeSubs().size>0;
+const gasRows=()=>DATA.map((p,i)=>visible(p)?{n:p.n,a:p.a.replace(/^대전(광역시)?\s*/,''),x:p.x,y:p.y,s:[],gas:i,c:p.c}:null).filter(Boolean);
+const stCls=r=>'st-'+(r.c||'prep');
+const bldSt=rows=>{ const s=new Set(rows.map(r=>r.c||'prep')); return s.size===1?[...s][0]:s.has('ok')?'ok':s.has('check')?'check':s.has('prep')?'prep':'no'; };   // 같은 건물: 모두 같으면 그 색, 섞이면 제공 있는 쪽
+const gasSub=r=>{ const v=!noFuel()&&priceOf(DATA[r.gas]); return v?`${FUEL[state.fuel]} ${won(v.v)}원`:'주유·충전'; };
+const subOf=(r,S)=>r.gas!=null?gasSub(r):subName(r.s.find(x=>S.has(x))??r.s[0]);
+function openAny(r){ if(r.gas==null) return openRow(r,false); collapse(); closeStack(); openCard(r.gas,false); }
+const cut=(t,n)=>t.length>n?t.slice(0,n)+'…':t;
+
+// ---- 분류 화면 ----
+document.querySelector('.bar').style.display='none';
+const top=document.querySelector('.top');
+const cats=document.createElement('div'); cats.className='cats'; cats.innerHTML='<div class="ccol" id="gcol"></div><div class="ccol" id="scol"></div>';
+const cb=document.createElement('button'); cb.className='cbtn'; top.appendChild(cats); top.appendChild(cb);
+function draw(){
+  cats.hidden=!U.open; cb.hidden=U.open;
+  // 분류 버튼: '분류 선택' + 요약(대분류 1개: '쇼핑 · 3', 여러 개: '쇼핑 외 1 · 4', '전체'는 그 대분류 소분류 수로 셈)
+  const eff=U.every?[]:U.sel.filter(hasSub), nSub=eff.reduce((s,g)=>s+(g===GAS?1:U.all[g]?SUBN[g].length:U.subs[g].length),0);
+  const sum=U.every?'전체':!eff.length?'':eff.length===1&&eff[0]===GAS?`${GAS} · ${FUELS.find(f=>f[0]===U.fuel)[1]}`:eff.length===1&&ONE(eff[0])?eff[0]:eff.length===1&&U.all[eff[0]]?`${eff[0]} · 전체`:`${eff[0]}${eff.length>1?` 외 ${eff.length-1}`:''} · ${nSub}`;
+  cb.innerHTML=`${ic('adjustments-horizontal')}<b>분류 선택</b>${sum?`<i>${e(sum)}</i>`:''}`;
+  const pw=document.querySelector('.pill'); if(pw&&pw.offsetWidth) cb.style.minWidth=pw.offsetWidth+'px';
+  document.getElementById('gcol').innerHTML=`<button class="gb all${U.every?' cur':''}" data-g="">${ic('checks')}전체</button>`+CATS.map(([g])=>`<button class="gb${U.sel.includes(g)?(U.every?' on mem':U.cur===g?' cur':' on'):''}" data-g="${e(g)}">${ic(GI[g])}${e(g)}</button>`).join('');
+  const sc=document.getElementById('scol'); sc.hidden=!U.cur||ONE(U.cur);   // 소분류 하나뿐이면 열 없음
+  if(U.cur===GAS) sc.innerHTML=FUELS.map(([k,n])=>`<button class="rb${U.fuel===k?' on':''}" data-f="${k}"><span class="rd"></span>${n}</button>`).join('');
+  else if(U.cur&&!ONE(U.cur)){ const g=U.cur, all=!!U.all[g], on=U.subs[g]||[];
+    sc.innerHTML=`<button class="sb all${all?' on':''}" data-s=""><span class="ck">${ic('checks')}</span>전체</button>`+SUBN[g].map(s=>`<button class="sb${on.includes(s)?' on'+(all?' mem':''):''}" data-s="${e(s)}"><span class="ck">${ic(SICON[s])}</span>${e(s)}</button>`).join(''); }
+  requestAnimationFrame(fit); }
+function fit(){ const pa=document.getElementById('panel').getBoundingClientRect(); const lim=(innerWidth<=820?pa.top:innerHeight)-12;
+  document.querySelectorAll('.ccol').forEach(c=>{ if(c.hidden){ if(CMORE[c.id]) CMORE[c.id].hidden=true; return; } c.style.maxHeight=Math.max(110,lim-c.getBoundingClientRect().top)+'px'; mask(c); }); }
+// 분류 열이 길어 아래가 잘리면 흐림 + 아래 화살표(누르면 아래로). 흐림만으론 '끝'처럼 보일 수 있어서(2026-12-04)
+const CMORE={};
+function mask(c){ const more=c.scrollTop+c.clientHeight<c.scrollHeight-2; c.classList.toggle('more',more); c.classList.toggle('up',c.scrollTop>2);
+  let m=CMORE[c.id]; if(!m){ m=CMORE[c.id]=document.createElement('button'); m.className='cmore'; m.setAttribute('aria-label','분류 더 보기');
+    m.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+    m.addEventListener('click',ev=>{ ev.stopPropagation(); c.scrollBy({top:Math.max(80,c.clientHeight*.6),behavior:'smooth'}); }); cats.appendChild(m); }
+  m.hidden=!more||c.hidden; if(!m.hidden){ m.style.left=(c.offsetLeft+c.offsetWidth/2-13)+'px'; m.style.top=(c.offsetTop+c.clientHeight-20)+'px'; } }
+document.querySelectorAll('.ccol').forEach(c=>c.addEventListener('scroll',()=>mask(c),{passive:true}));
+cats.addEventListener('click',ev=>{ ev.stopPropagation();
+  const g=ev.target.closest('.gb'), s=ev.target.closest('.sb'), r=ev.target.closest('.rb'); let scrollKeep=null;
+  if(g){ const n=g.dataset.g;
+    if(!n){ U.every=!U.every; U.cur=null; }   // 대분류 '전체'
+    else if(U.every&&U.sel.includes(n)) U.sel=U.sel.filter(x=>x!==n);   // 흐린(기억된) 것 → 기억에서 해제, '전체' 유지
+    else { if(U.every){ U.every=false; prune(); }   // 다른 것 → '전체' 끄고 그것 켬(기억된 것 되살아남)
+      if(!U.sel.includes(n)){ U.sel.push(n); U.cur=n;
+        // 처음 켜는 대분류는 소분류 '전체'로 시작. 골라 둔 게 있으면 그대로
+        if(n===GAS){ if(!U.fuel){ U.fuel=U.lastFuel||'B027'; state.fuel=U.fuel; savePref(); } }
+        else if(!hasSub(n)) U.all[n]=true; }
+      else if(U.cur!==n) U.cur=n; else {U.sel=U.sel.filter(x=>x!==n);U.cur=null;} }
+    document.getElementById('scol').scrollTop=0; scrollKeep=document.getElementById('gcol').scrollTop; }
+  if(s){ const g0=U.cur, n=s.dataset.s, on=U.subs[g0]||(U.subs[g0]=[]); scrollKeep=null;
+    if(!n) U.all[g0]=!U.all[g0];
+    else if(U.all[g0]){ const i=on.indexOf(n); if(i>=0) on.splice(i,1); else { U.all[g0]=false; on.push(n); } }  // 흐린 것 → 기억에서 해제 / 체크 안 된 것 → '전체' 끄고 켬
+    else { const i=on.indexOf(n); if(i<0) on.push(n); else on.splice(i,1); } }
+  if(r){ U.fuel=U.fuel===r.dataset.f?null:r.dataset.f; if(U.fuel){ U.lastFuel=U.fuel; state.fuel=U.fuel; savePref(); } }   // 같은 유종 다시 누르면 해제
+  prune();
+  const sv=document.getElementById('scol').scrollTop; saveU(); draw(); if(s) document.getElementById('scol').scrollTop=sv; if(scrollKeep!=null) document.getElementById('gcol').scrollTop=scrollKeep;
+  if(g||s||r){ closeCard(); ensure(wantG()).then(refresh); refresh(); } });
+function wantG(){ return U.every&&META?META.groups:U.sel.filter(x=>x!==GAS); }
+cb.addEventListener('click',ev=>{ ev.stopPropagation(); U.open=true; closeCard(); draw(); });
+let pulsed=false;   // 처음 접힐 때 한 번만 분류 버튼을 살짝 깜빡여 눈에 띄게
+const collapse=()=>{ if(U.open){ U.open=false; draw(); if(!pulsed){ pulsed=true; cb.classList.add('pulse'); setTimeout(()=>cb.classList.remove('pulse'),2600); } } };
+
+// ---- 캐시백 칩 4번째: 파악 중(캐시백 여부를 모르는 가게가 있을 때만 보임. 시 자료에 다 있으면 숨김) ----
+if(!PREF_KEYS.includes('prep')) PREF_KEYS.push('prep');
+{ const sp=LSG('pref'); state.prep=sp&&typeof sp.prep==='boolean'?sp.prep:true; }
+{ const c=document.createElement('span'); c.className='chip'+(state.prep?' on':''); c.dataset.f='prep'; c.innerHTML='<span class="dot prep"></span>파악 중'; c.hidden=true; c.id='prepChip';
+  document.querySelector('.status').appendChild(c);
+  c.addEventListener('click',()=>{ state.prep=!state.prep; c.classList.toggle('on',state.prep); savePref(); closeCard(); refresh(); }); }
+
+// ---- 주유소: 고른 경우에만, 핀은 캐시백 색 동그라미+주유기 ----
+let anyFuel=false;   // 검색에서 주유·충전을 안 골랐을 때: 유종 상관없이 이름으로 찾기
+const _sells=sells; sells=function(p){ return anyFuel||noFuel()?true:_sells(p); };   // '전체'+유종 미선택: 모든 주유소·충전소
+const visGas=visible; visible=function(p){ return gasOn()&&visGas(p); };
+function gasPin(c,big){ const col={ok:'#0f9d8a',no:'#8a939e',check:'#d98a00'}[c], z=big?34:28, r=z/2-1.5, s=(big?.78:.64), o=(z-24*s)/2;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${z}" height="${z}" viewBox="0 0 ${z} ${z}"><circle cx="${z/2}" cy="${z/2}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/><g transform="translate(${o} ${o}) scale(${s})" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${ICONS['gas-station']}</g></svg>`;
+  return new K.MarkerImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg), new K.Size(z,z), {offset:new K.Point(z/2,z/2)}); }
+
+// ---- 화면 크기 버튼(지도 바꾸기 위) ----
+{ const mv=document.getElementById('mapv'); const box=document.createElement('div'); box.className='ctrl';
+  box.innerHTML=`<button id="szb" aria-label="${BIG?'작게 보기':'크게 보기'}" title="${BIG?'작게 보기':'크게 보기'}"><b>가</b><small>${BIG?'작게':'크게'}</small></button>`;
+  mv.closest('.ctrl').before(box); box.firstChild.addEventListener('click',ev=>{ ev.stopPropagation(); LSS('big',!BIG); location.reload(); }); }
+
+// ---- 마커 ----
+const cvs=document.createElement('canvas').getContext('2d');
+const tw=(t,f)=>{ cvs.font=f+' Pretendard, sans-serif'; return cvs.measureText(t).width; };
+// 겹침 판정: 네모끼리는 네모로, 동그라미(핀·숫자 원)가 끼면 동그라미로(빈 모서리는 자리로 인정)
+const hitR=(a,b,g)=>a.l<b.r+g&&a.r>b.l-g&&a.t<b.b+g&&a.b>b.t-g;
+const hitCR=(c,b,g)=>{ const dx=c.cx-Math.max(b.l,Math.min(c.cx,b.r)), dy=c.cy-Math.max(b.t,Math.min(c.cy,b.b)); return dx*dx+dy*dy<(c.cr+g)*(c.cr+g); };
+const hit=(a,b,g)=>{ if(!hitR(a,b,g)) return false; if(a.cr!=null&&b.cr!=null) return Math.hypot(a.cx-b.cx,a.cy-b.cy)<a.cr+b.cr+g; if(a.cr!=null) return hitCR(a,b,g); if(b.cr!=null) return hitCR(b,a,g); return true; };
+const FT=()=>BIG?{n:'700 12.5px',s:'500 10.5px',R:14,h:30}:{n:'700 11.5px',s:'500 10px',R:13.5,h:28};
+const MERGE=44, HALO=46, FAR=260, SL=12;   // 묶음 퍼짐 상한, 범위 원 상한, 이보다 많이 보이면 숫자 원(격자)
+let OV=[], openSt=null, cardOv=null, cardPin=null;
+function area(){ const m=document.getElementById('map'), mw=document.querySelector('.mapwrap').getBoundingClientRect(), pa=document.getElementById('panel').getBoundingClientRect();
+  return {W:m.clientWidth, top:0, bot:innerWidth<=820?Math.min(mw.height,pa.top-mw.top):mw.height}; }
+const put=(r,el,z,click)=>{ const o=new K.CustomOverlay({position:new K.LatLng(r.y,r.x),content:el,xAnchor:.5,yAnchor:.5,zIndex:z,clickable:!!click}); o.setMap(map); OV.push(o); return o; };
+function clearOv(){ closeStack(); OV.forEach(o=>o.setMap(null)); OV=[]; }
+const pinHTML=(icon,st,n,lab,name,sub)=>`<div class="pc">${ic(icon)}${n>1?`<em>${n}</em>`:''}</div>`+(lab?`<div class="pl pl-${lab}"><b>${e(name)}</b>${sub?`<small>${e(sub)}</small>`:''}</div>`:'');
+function closeStack(){ if(openSt){ if(openSt.host) openSt.host.style.zIndex=openSt.z; openSt.st.remove(); openSt.el.classList.remove('open'); const pl=openSt.el.querySelector('.pl'); if(pl) pl.style.display=''; openSt=null; } }
+function openStack(el,items,zoomTo,left){ closeStack(); const S=activeSubs(), c=map.getCenter(), cy=la(c), cx=lo(c);
+  // 켜진 칩(제공 먼저) → 가까운 순. 멀리 볼 때 숫자 원 하나에 수만 곳이 들 수 있어 앞쪽 100곳만 목록으로(전부 그리면 폰이 몇 초 멈춤, 2026-11-19). 같은 건물(네모)은 확대해도 그대로라 전부
+  const MAXS=zoomTo?100:1e9, list=topK(items,MAXS,rk,r=>dist2(r,cy,cx)), more=items.length-list.length;
+  const st=document.createElement('div'); st.className='bst'; st.style.left=left+'px';
+  st.innerHTML=`<div class="bsc">${list.map((r,i)=>`<button class="bi" data-i="${i}"><span class="mp sm ${stCls(r)}"><span class="pc">${ic(iconOf(r,S))}</span></span>${e(r.n)}</button>`).join('')}${more>0?`<div class="bmore">외 ${more.toLocaleString()}곳 · 지도를 확대해 보세요</div>`:''}</div>`+(zoomTo?`<button class="bz">${ic('zoom')}지도 확대해서 보기</button>`:'');
+  const sc=st.firstChild; sc.addEventListener('scroll',()=>mask(sc),{passive:true});
+  st.addEventListener('click',ev=>{ ev.stopPropagation(); const b=ev.target.closest('.bi'); if(b){ openAny(list[+b.dataset.i]); return; }
+    if(ev.target.closest('.bz')){ closeStack(); map.setLevel(Math.max(1,map.getLevel()-2),{animate:true}); map.panTo(zoomTo); } });
+  el.appendChild(st); el.classList.add('open'); const pl=el.querySelector('.pl'); if(pl) pl.style.display='none';
+  requestAnimationFrame(()=>mask(sc)); const host=el.parentElement, z=host?host.style.zIndex:''; if(host) host.style.zIndex='1000'; openSt={el,st,host,z}; }
+const dist2=(r,cy,cx)=>{ const dy=r.y-cy, dx=(r.x-cx)*0.807; return dx*dx+dy*dy; };   // 위도 36°에서 경도 1°≈0.807×위도 1°
+function inBox(bot){ const A=area(), pj=map.getProjection(), a=pj.coordsFromContainerPoint(new K.Point(0,A.top)), b=pj.coordsFromContainerPoint(new K.Point(A.W,bot??A.bot));
+  return {n:Math.max(la(a),la(b)),s:Math.min(la(a),la(b)),w:Math.min(lo(a),lo(b)),e:Math.max(lo(a),lo(b))}; }
+// 폰에서 검색창을 누르면 목록이 위로 펼쳐져 지도를 거의 가림 → 검색의 '이 지도 안'은 누르기 직전에 보이던 지도 영역으로(2026-11-19)
+let viewBot=null;
+const scopeBox=()=>inBox(viewBot!=null&&panelEl().style.height?viewBot:undefined);
+// 멀리 볼 때 화면 좌표 빨리 구하기: 가게마다 지도 엔진에 묻지 않고, 화면 9곳만 정확히 물어 2차식을 맞춘 뒤 그 식으로 계산
+// (카카오·네이버 투영에서 오차 0.01px 미만). 가게 12곳을 정확히 물어 0.05px 넘게 다르면 안 쓰고 하나씩 정확히 계산(null)
+// 카카오는 화면 좌표를 정수 px로 반올림해 줌 → 위 2차식은 검사에서 걸림. 대신 카카오 내부 좌표(toCoords, 반올림 전)를 가게마다 한 번 구해 두고
+// 화면 px = floor(내부좌표/축척 + 위상)으로 계산(축척 2.5×2^(레벨-3)). 위상은 매번 가게 128곳을 정확히 물어 범위로 잡고,
+// 그 범위 안에서 칸 경계에 걸려 애매한 가게만 정확히 물음 → 결과가 정확 계산과 똑같음
+function kakaoPts(cand,pj){ if(!(K.LatLng.prototype.toCoords&&map.getLevel)) return null;
+  const R=2.5*Math.pow(2,map.getLevel()-3), N=cand.length, kc=r=>r.kc||(r.kc=(c=>[c.getX()/2.5,c.getY()/2.5])(new K.LatLng(r.y,r.x).toCoords()));   // kc는 레벨3 기준(÷2.5)
+  const f=Math.pow(2,map.getLevel()-3), ex=r=>pj.containerPointFromCoords(new K.LatLng(r.y,r.x));
+  let xl=-Infinity, xh=Infinity, yl=-Infinity, yh=Infinity;
+  for(let i=0;i<128;i++){ const r=cand[Math.floor(i*(N-1)/127)], c=kc(r), p=ex(r), dx=p.x-c[0]/f, dy=p.y+c[1]/f; if(dx>xl) xl=dx; if(dx+1<xh) xh=dx+1; if(dy>yl) yl=dy; if(dy+1<yh) yh=dy+1; }
+  if(!(xl<xh&&yl<yh)||!(R>0)) return null;   // 한 칸(1px) 계단 모양이 아니면 포기
+  const E=1e-7, out=new Array(N);
+  for(let i=0;i<N;i++){ const r=cand[i], c=kc(r), u=c[0]/f, v=-c[1]/f, ax=Math.floor(u+xl-E), bx=Math.floor(u+xh+E), ay=Math.floor(v+yl-E), by=Math.floor(v+yh+E);   // 범위를 조금 넓게 잡아 애매하면 정확히 물음
+    if(ax===bx&&ay===by) out[i]={r,x:ax,y:ay}; else { const p=ex(r); out[i]={r,x:p.x,y:p.y}; } }
+  for(let i=0;i<12;i++){ const k=Math.floor((i+.5)*N/12), p=ex(cand[k]); if(p.x!==out[k].x||p.y!==out[k].y) return null; }
+  return out; }
+function fastPts(cand,B,pj){ if(window.__noFast) return null; if(K.LatLng.prototype.toCoords) return kakaoPts(cand,pj);   // 시험용 __noFast: 빠른 계산 끄기
+  const cx=(B.w+B.e)/2, cy=(B.s+B.n)/2, hx=(B.e-B.w)/2, hy=(B.n-B.s)/2; if(!(hx>0&&hy>0)) return null;
+  const bas=(u,v)=>[1,u,v,u*v,u*u,v*v], M=[], X=[], Y=[];
+  for(const v of [-1,0,1]) for(const u of [-1,0,1]){ const p=pj.containerPointFromCoords(new K.LatLng(cy+v*hy,cx+u*hx)); M.push(bas(u,v)); X.push(p.x); Y.push(p.y); }
+  const fit=t=>{ const A=[...Array(6)].map((_,i)=>[...Array(6)].map((_,j)=>M.reduce((s,m)=>s+m[i]*m[j],0)).concat(M.reduce((s,m,k)=>s+m[i]*t[k],0)));   // 최소제곱(정규방정식)
+    for(let c=0;c<6;c++){ let p=c; for(let r=c+1;r<6;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r; [A[c],A[p]]=[A[p],A[c]]; if(!A[c][c]) return null;
+      for(let r=0;r<6;r++) if(r!==c){ const f=A[r][c]/A[c][c]; for(let k=c;k<7;k++) A[r][k]-=f*A[c][k]; } }
+    return A.map((row,i)=>row[6]/row[i]); };
+  const cX=fit(X), cY=fit(Y); if(!cX||!cY) return null;
+  const at=r=>{ const u=(r.x-cx)/hx, v=(r.y-cy)/hy, uv=u*v, uu=u*u, vv=v*v; return {r,x:cX[0]+cX[1]*u+cX[2]*v+cX[3]*uv+cX[4]*uu+cX[5]*vv, y:cY[0]+cY[1]*u+cY[2]*v+cY[3]*uv+cY[4]*uu+cY[5]*vv}; };
+  const N=cand.length; for(let i=0;i<12;i++){ const r=cand[Math.floor(i*(N-1)/11)], p=pj.containerPointFromCoords(new K.LatLng(r.y,r.x)), q=at(r); if(!(Math.abs(p.x-q.x)<=.05&&Math.abs(p.y-q.y)<=.05)) return null; }
+  return cand.map(at); }
+function drawOdt(){
+  if(!map||!map.getProjection||dragging) return; clearOv();
+  const S=activeSubs(), M=mixed(), q=state.q, T=q?qToks():null;
+  const B=inBox(), A=area(), pj=map.getProjection(), outB=r=>r.y>B.n||r.y<B.s||r.x<B.w||r.x>B.e;
+  // 화면 안 칸의 가게만(색인). 검색 중이면 지도에도 검색된 곳만
+  const cand=[...(S.size?rowsIn(B).filter(r=>stOn(r)&&r.s.some(id=>S.has(id))&&(!q||lqHit(r,T))):[]),...(M?gasRows().filter(r=>!outB(r)):[])];
+  if(!cand.length) return;
+  const exact=r=>{ const p=pj.containerPointFromCoords(new K.LatLng(r.y,r.x)); return {r,x:p.x,y:p.y}; };
+  const fp=cand.length>FAR&&fastPts(cand,B,pj), pts=fp||cand.map(exact); window.__proj=fp?'fast':'exact';   // 시험용
+  const F=FT(), mw=document.querySelector('.mapwrap').getBoundingClientRect(), ui=[...document.querySelectorAll('.pill,.status,.ctrls,.cbtn:not([hidden]),.cats:not([hidden]) .ccol:not([hidden]),.fakebar')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({l:r.left-mw.left,t:r.top-mw.top,r:r.right-mw.left,b:r.bottom-mw.top}));   // 분류는 열마다 실제 크기로(짧은 소분류 열 아래는 빈자리)
+  const pb=(x,y,r)=>({l:x-r,t:y-r,r:x+r,b:y+r}), pcir=(x,y,r)=>({l:x-r,t:y-r,r:x+r,b:y+r,cx:x,cy:y,cr:r});
+  // 핀 옆 상호 자리 찾기(아래→오른쪽→왼쪽→위). 다른 핀·묶음·상호·화면 위 버튼과 겹치면 다음 자리, 다 막히면 null
+  const spot=(x,y,name,sub,O)=>{ const w=Math.max(tw(name,F.n),sub?tw(sub,F.s):0)+4, h=sub?F.h:F.h-12, d=F.R+2;
+    const C={b:{l:x-w/2,t:y+d,r:x+w/2,b:y+d+h},r:{l:x+d+1,t:y-h/2,r:x+d+1+w,b:y+h/2},l:{l:x-d-1-w,t:y-h/2,r:x-d-1,b:y+h/2},t:{l:x-w/2,t:y-d-h,r:x+w/2,b:y-d}};
+    // 가운데가 막히면 위·아래 상호를 옆으로 밀어 봄(핀은 상호 끝 바로 밑/위에 남게: 상호 끝이 핀 가장자리에서 12px)
+    if(w/2>SL){ C.bR={l:x-SL,t:y+d,r:x-SL+w,b:y+d+h}; C.bL={l:x+SL-w,t:y+d,r:x+SL,b:y+d+h}; C.tR={l:x-SL,t:y-d-h,r:x-SL+w,b:y-d}; C.tL={l:x+SL-w,t:y-d-h,r:x+SL,b:y-d}; }
+    for(const k of ['b','r','l','t','bR','bL','tR','tL']){ if(!C[k]) continue; const c=C[k]; if(c.l<2||c.r>A.W-2||c.b>A.bot||c.t<A.top) continue; if(!O.some(o=>hit(o,c,3))&&!ui.some(o=>hit(o,c,2))) return {k,c}; } return null; };
+  const pinEl=(r,lab,name,sub)=>{ const d=document.createElement('div'); d.className='mp '+stCls(r); d.innerHTML=pinHTML(iconOf(r,S),'',1,lab,name,sub); d.querySelector('.pc').addEventListener('click',ev=>{ev.stopPropagation(); openAny(r);}); return d; };
+  if(pts.length>FAR){ // 멀리: 격자 72px 숫자 원. 누르면 세로 목록 + 지도 확대. 혼자 있는 곳은 핀+상호(짧게)
+    // 상호 놓을 자리가 없는 핀은 72px 안의 가장 가까운 숫자 원에 합침(원 자리는 그대로, 숫자만 +1). 원이 없으면 그런 핀끼리 새 원
+    const G=new Map(), cell=72; for(const p of pts){ const k=Math.floor(p.x/cell)*100000+Math.floor(p.y/cell), g=G.get(k); if(g) g.push(p); else G.set(k,[p]); }
+    const singles=[], boxes=[], circ=[];
+    const mkC=g=>{ const n=g.length, sz=Math.min(50,28+Math.log2(n)*3.2); let sx=0,sy=0,sX=0,sY=0; for(const p of g){ sx+=p.x; sy+=p.y; sX+=p.r.x; sY+=p.r.y; }
+      const px=sx/n, py=sy/n, c={g,px,py,y:sY/n,x:sX/n,bx:pcir(px,py,sz/2+3)}; circ.push(c); boxes.push(c.bx); return c; };
+    G.forEach(g=>{ if(g.length===1){ const bx=pcir(g[0].x,g[0].y,F.R+1); singles.push(Object.assign(g[0],{bx})); boxes.push(bx); } else mkC(g); });
+    const cx=A.W/2, cy=(A.top+A.bot)/2, fail=[], placed=[];
+    singles.sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy)).forEach(p=>{ const r=p.r, name=cut(r.n,8), sub=r.gas!=null?gasSub(r).replace(/^\S+\s/,''):'';
+      const sp=spot(p.x,p.y,name,sub,boxes.filter(o=>o!==p.bx));
+      if(sp){ boxes.push(sp.c); placed.push({p,k:sp.k,name,sub}); } else { boxes.splice(boxes.indexOf(p.bx),1); fail.push(p); } });
+    const near=(p,arr,f)=>{ let b=null,bd=cell+.01; arr.forEach(c=>{ if(c===p) return; const d=Math.hypot(f(c).x-p.x,f(c).y-p.y); if(d<bd){bd=d;b=c;} }); return b; };
+    const left=[]; fail.forEach(p=>{ const c=near(p,circ,c=>({x:c.px,y:c.py})); if(c) c.g.push(p); else left.push(p); });
+    let lone=0; const used=new Set(); left.forEach(p=>{ if(used.has(p)) return; const q=near(p,left.filter(x=>!used.has(x)),x=>x);
+      if(q){ used.add(p); used.add(q); mkC([p,q]); return; } used.add(p);
+      const o=near(p,placed,x=>x.p); if(o){ placed.splice(placed.indexOf(o),1); mkC([p,o.p]); return; }   // 상호 붙은 옆 핀과 합쳐 '2'
+      lone++; put(p.r,pinEl(p.r,null,'',''),3,true); });   // 정말 혼자면 핀만(드묾)
+    placed.forEach(o=>put(o.p.r,pinEl(o.p.r,o.k,o.name,o.sub),3,true));
+    circ.forEach(c=>{ const g=c.g, n=g.length, sz=Math.min(50,28+Math.log2(n)*3.2), d=document.createElement('div'); d.className='mcw';
+      d.innerHTML=`<div class="mc" style="--d:${sz}px">${n>=1000?(n/1000).toFixed(1)+'천':n}</div>`;
+      d.firstChild.addEventListener('click',ev=>{ ev.stopPropagation(); if(openSt&&openSt.el===d) return closeStack(); collapse(); openStack(d,g.map(p=>p.r),new K.LatLng(c.y,c.x),sz/2+6); }); put({x:c.x,y:c.y},d,4,true); });
+    window.__far={single:singles.length,fail:fail.length,pair:left.length-lone,lone};   // 시험용
+    return; }
+  // 같은 좌표 = 같은 건물 → 네모 핀 하나
+  const by={}; pts.forEach(p=>{ const k=p.r.x+','+p.r.y; (by[k]=by[k]||[]).push(p); });
+  const pins=Object.values(by).map(g=>({x:g[0].x,y:g[0].y,rows:g.map(p=>p.r)}));
+  const cx=A.W/2, cy=(A.top+A.bot)/2, out=[];
+  pins.sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy)).forEach(p=>{
+    const O=out.flatMap(m=>m.boxes), r0=p.rows[0], bld=p.rows.length>1, box=bld?pb(p.x,p.y,F.R+1):pcir(p.x,p.y,F.R+1);
+    const name=bld?(r0.a.split(' ').slice(1).join(' ').split(/[,(]/)[0].trim()):r0.n, sub=bld?`${p.rows.length}곳`:subOf(r0,S);
+    if(!O.some(o=>hit(o,box,1))){ const sp=spot(p.x,p.y,name,sub,O);
+      if(sp){ out.push({type:bld?'bld':'one',x:p.x,y:p.y,rows:p.rows,lab:sp.k,name,sub,boxes:[box,sp.c]}); return; } }
+    // 겹치거나 이름표 자리가 없으면 88px 안의 핀·건물·묶음과 가까운 순으로 합쳐 봄(퍼짐 44px 안일 때만, 건물 핀도 포함, 2026-11-14)
+    const near=out.map(m=>[Math.hypot(m.x-p.x,m.y-p.y),m]).filter(t=>t[0]<=2*MERGE).sort((a,b)=>a[0]-b[0]);
+    for(const [,best] of near){ const its=[...(best.items||[{x:best.x,y:best.y,rows:best.rows}]),p], x=its.reduce((s,q)=>s+q.x,0)/its.length, y=its.reduce((s,q)=>s+q.y,0)/its.length;
+      if(its.every(q=>Math.hypot(q.x-x,q.y-y)<=MERGE)){ Object.assign(best,{type:'grp',items:its,rows:its.flatMap(q=>q.rows),x,y,lab:null,boxes:[pb(x,y,24)]}); return; } }
+    out.push({type:bld?'bld':'one',x:p.x,y:p.y,rows:p.rows,lab:null,name,sub,boxes:[box]}); });
+  out.forEach(m=>{ const d=document.createElement('div'), ll=pj.coordsFromContainerPoint(new K.Point(m.x,m.y)), pos={y:la(ll),x:lo(ll)};
+    if(m.type==='grp'){ const ic3=[...new Set(m.rows.map(r=>iconOf(r,S)))].slice(0,3), rad=Math.min(HALO,Math.max(...m.items.map(q=>Math.hypot(q.x-m.x,q.y-m.y)))+12);
+      d.className='mg'; d.innerHTML=`<div class="halo" style="width:${2*rad}px;height:${2*rad}px"></div><div class="gp"><span class="gi">${ic3.map(n=>`<i>${ic(n)}</i>`).join('')}</span><b>${m.rows.length}</b></div>`;
+      d.querySelector('.gp').addEventListener('click',ev=>{ ev.stopPropagation(); if(openSt&&openSt.el===d) return closeStack(); collapse(); openStack(d,m.rows,new K.LatLng(pos.y,pos.x),d.querySelector('.gp').offsetWidth/2+6); });
+      put(pos,d,5,true); return; }
+    const r0=m.rows[0];
+    if(m.type==='one'){ put(r0,pinEl(r0,m.lab,m.name,m.sub),3,true); return; }
+    d.className='mp st-'+bldSt(m.rows)+' bld'; d.innerHTML=pinHTML('buildings','',m.rows.length,m.lab,m.name,m.sub);
+    d.querySelector('.pc').addEventListener('click',ev=>{ ev.stopPropagation(); if(openSt&&openSt.el===d) return closeStack(); collapse(); openStack(d,m.rows,null,20); });
+    put(pos,d,6,true); });
+}
+// ---- 가게 정보창 ----
+function openRow(r,pan){ holdRef(); collapse(); closeStack(); closeCard(); const S=activeSubs();
+  const L=placeLinks({n:r.n,x:r.x,y:r.y,a:'대전 '+r.a.split(/[,(]/)[0].trim(),g:'',nn:''});   // 지도 검색엔 건물 주소까지만(층·호·동 빼고)
+  const el=document.createElement('div');
+  const cbb={ok:['b-ok','캐시백 제공'],no:['b-no','캐시백 미제공'],prep:['b-prep','캐시백 여부 파악 중']}[r.c]||['b-prep','캐시백 여부 파악 중'];
+  el.innerHTML=`<div class="card"><button class="x">×</button><span class="badge ${cbb[0]}" style="font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px">${cbb[1]}</span><h3>${e(r.n)}</h3><div class="cg">${catLine(r)}</div><div class="row">대전 ${e(r.a)}</div><div class="links"><a href="${L.place}"${L.placeApp?` data-app="${L.placeApp}"`:''} target="_blank" rel="noopener">${L.name}</a><a class="primary" href="${L.nav}"${L.app?` data-app="${L.app}"`:''} target="_blank" rel="noopener">길찾기</a></div></div>`;
+  el.querySelector('.x').addEventListener('click',ev=>{ ev.stopPropagation(); closeCard(); });
+  const pin=document.createElement('div'); pin.className='mp big '+stCls(r); pin.innerHTML=pinHTML(iconOf(r,S));
+  cardPin=new K.CustomOverlay({position:new K.LatLng(r.y,r.x),content:pin,xAnchor:.5,yAnchor:.5,zIndex:9}); cardPin.setMap(map);
+  cardOv=new K.CustomOverlay({position:new K.LatLng(r.y,r.x),content:el.firstChild,yAnchor:1,zIndex:10,clickable:true}); cardOv.setMap(map);
+  if(innerWidth<=820){ if(preCardMin===null) preCardMin=panelEl().classList.contains('min'); setPanel(true); }
+  if(pan) map.panTo(new K.LatLng(r.y,r.x)); setTimeout(fitCard, pan?450:280); }
+const hideGas=hideCard; hideCard=function(){ const j=selI; hideGas(); if(j>=0&&mixed()&&markers[j]) markers[j].setMap(null); if(cardOv){ cardOv.setMap(null); cardOv=null; } if(cardPin){ cardPin.setMap(null); cardPin=null; } };
+closeCard=function(){ const had=!!overlay||!!cardOv; hideCard(); if(had&&preCardMin!==null&&innerWidth<=820) setPanel(preCardMin); preCardMin=null; };
+
+// ---- 리스트·검색 ----
+let LIMIT=60, sortGas=LSG('gsort')||'price';
+const distTxt=(r,cy,cx)=>{ const m=Math.sqrt(dist2(r,cy,cx))*111000; return m<1000?Math.round(m/10)*10+'m':(m/1000).toFixed(1)+'km'; };
+const itemRow=(r,cy,cx)=>`<div class="item i3" data-r="${r.g}:${r.k}">${r.c==='ok'||r.c==='no'?`<span class="badge ${BADGE[r.c]}">${SHORT[r.c]}</span>`:'<span class="badge b-prep">파악 중</span>'}<div class="nm">${e(r.n)}</div><div class="cg">${catLine(r)}</div><div class="ad">${e(r.a.replace(/^\S+구\s*/,''))}</div><div class="ds">${distTxt(r,cy,cx)}</div></div>`;
+const gasRow=(i,cy,cx)=>{ const p=DATA[i], pr=priceOf(p); return `<div class="item i3${i===selI?' sel':''}" data-i="${i}"><span class="badge ${BADGE[p.c]}">${SHORT[p.c]}</span><div class="nm">${esc(p.n)}</div><div class="cg">주유·충전<s>›</s>${p.t==='충전소'?'충전소':'주유소'}</div><div class="ad">${esc(p.g)} · ${esc(p.a.replace(/^대전(광역시)?\s*\S+구\s*/,''))}</div><div class="pr2">${noFuel()?'':pr?`<b>${won(pr.v)}</b><small>원</small>`:'<small>가격 없음</small>'}<i>${distTxt(p,cy,cx)}</i></div></div>`; };
+// 정렬 순위: 켜진 칩 먼저(그 안에선 제공→확인 필요·파악 중→미제공), 꺼진 칩(검색 때만 나옴)은 뒤로. 다음은 가까운 순
+const GRANK={ok:0,check:1,prep:1,no:2}, rk=r=>{ const c=r.c||'prep'; return (state[c]?0:3)+GRANK[c]; }, rankOf=it=>rk(it.gas!=null?it.p:(it.r||it));
+// 거리 기준점(2026-12-04): 내 위치를 알면 내 위치, 모르면 지도 중심. 가게를 눌러 지도가 그 가게로 옮겨 가도 기준점은 그대로(전엔 0m가 됨).
+// 직접 끌거나 확대·축소하면 다시 지도 중심
+let distFix=null;
+const holdRef=()=>{ if(!distFix&&map){ const c=map.getCenter(); distFix=[la(c),lo(c)]; } };
+const refPt=()=>{ if(lastPos) return [lastPos.coords.latitude,lastPos.coords.longitude]; if(distFix) return distFix; const c=map?map.getCenter():null; return c?[la(c),lo(c)]:[36.35,127.38]; };
+renderList=function(){
+  const list=document.getElementById('list'), cnt=document.getElementById('count'), [cy,cx]=refPt();
+  const q=state.q, local=state.scope==='view'&&!q;
+  document.getElementById('scope').classList.toggle('off',false);   // 검색도 '이 지도 안 | 대전 전체'를 따름
+  let sg=document.querySelector('.sortseg'); const onlyGas=gasOn()&&!activeSubs().size;
+  if(onlyGas&&!q){ if(!sg){ sg=document.createElement('div'); sg.className='sortseg'; sg.innerHTML='<button data-s="price">가격순</button><button data-s="dist">거리순</button>'; document.querySelector('.countrow').insertBefore(sg,cnt);
+      sg.addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(b){ sortGas=b.dataset.s; LSS('gsort',sortGas); LIMIT=60; renderList(); } }); }
+    sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===sortGas)); }
+  else if(sg) sg.remove();
+  if(q){ return renderSearch(list,cnt,cy,cx); }
+  if(!U.sel.length&&!U.every){ list.innerHTML='<div class="empty">왼쪽 위에서 업종을 골라 보세요</div>'; cnt.textContent=''; return; }
+  const B=local&&map?inBox():null, S=activeSubs();
+  const gi=gasOn()?DATA.map((p,i)=>i).filter(i=>visible(DATA[i])&&(!local||inView(DATA[i]))):[];
+  const rows=(B?(S.size?rowsIn(B).filter(r=>r.s.some(id=>S.has(id))):[]):rowsActive()).filter(stOn);   // '이 지도 안'이면 색인으로 화면 안만, 캐시백 칩으로 거름
+  const items=[...gi.map(i=>({gas:i,p:DATA[i]})),...rows];   // 주유소는 {gas,p}, 다른 가게는 가게 그대로
+  let top;
+  if(onlyGas&&sortGas==='price'){ const pv=i=>{const v=priceOf(DATA[i]);return v?v.v:1e9;}; items.sort((a,b)=>pv(a.gas)-pv(b.gas)||dist2(a.p,cy,cx)-dist2(b.p,cy,cx)); top=items.slice(0,LIMIT); }
+  else top=topK(items,LIMIT,rankOf,it=>dist2(it.p||it,cy,cx));   // 켜진 칩(캐시백 제공 먼저) → 가까운 순. 보여줄 만큼만 골라 정렬
+  const total=items.length, html=top.map(it=>it.gas!=null?gasRow(it.gas,cy,cx):itemRow(it,cy,cx)).join('');
+  if(!total&&local){ const all=(gasOn()?DATA.filter(p=>visible(p)).length:0)+rowsActive().filter(stOn).length;
+    list.innerHTML=`<div class="empty">이 지도 안에는 없어요${all?` · <a href="#" id="toAll">대전 전체에 ${all.toLocaleString()}곳</a>`:''}</div>`;
+    const a=document.getElementById('toAll'); if(a) a.addEventListener('click',ev=>{ ev.preventDefault(); state.scope='all'; savePref(); syncFilterUI(); renderList(); }); }
+  else list.innerHTML=html+(total>LIMIT?'<button class="morebtn" id="moreL">더 보기</button>':'');
+  const mb=document.getElementById('moreL'); if(mb) mb.addEventListener('click',()=>{ LIMIT+=60; renderList(); });
+  cnt.textContent=`${total.toLocaleString()}곳 · ${onlyGas&&sortGas==='price'?'가격순':'가까운 순'}`; };
+async function renderSearch(list,cnt,cy,cx){ const q=state.q, my=++renderSearch.n;
+  if(META&&Object.keys(ROWS).length<META.groups.length){ list.innerHTML='<div class="empty">찾는 중…</div>'; await ensure(META.groups); if(my!==renderSearch.n) return; }
+  const S=activeSubs(), selG=new Set(U.every?[]:U.sel.filter(g=>g!==GAS&&!U.all[g]).map(gIdx)), T=qToks(), hitR=r=>lqHit(r,T);
+  const A=[],B=[],C=[];
+  for(const i in ROWS) for(const r of ROWS[i]){ if(!hitR(r)) continue; if(r.s.some(id=>S.has(id))) A.push({r}); else if(r.s.some(id=>selG.has(META.subs[id][0]))) B.push({r}); else C.push({r}); }
+  // 주유소도 다른 업종처럼 캐시백 칩으로 거르지 않고 정렬에만 씀. 주유·충전을 안 골랐으면 유종 상관없이 이름으로
+  const gasQ=p=>{ const k=p.c, o=state[k]; state[k]=true; anyFuel=!gasOn(); try{ return visGas(p); } finally{ state[k]=o; anyFuel=false; } };
+  DATA.forEach((p,i)=>{ if(!gasQ(p)) return; (gasOn()?A:C).push({gas:i,p}); });
+  const ord=(x,n)=>topK(x,n,rankOf,it=>dist2(it.p||it.r,cy,cx));   // 켜진 칩 → 가까운 순, 보여줄 n개만
+  // '이 지도 안'이면 검색도 지금 지도 안에서만. 밖에 더 있으면 '대전 전체' 안내
+  const full=A.length+B.length+C.length;
+  if(state.scope==='view'&&map){ const X=scopeBox(), inb=it=>{ const o=it.p||it.r; return o.y<=X.n&&o.y>=X.s&&o.x>=X.w&&o.x<=X.e; }; [A,B,C].forEach(arr=>{ const k=arr.filter(inb); arr.length=0; arr.push(...k); }); }
+  const shown=A.length+B.length+C.length, toAll=n=>`<a href="#" class="toAll">대전 전체에 ${n.toLocaleString()}곳</a>`;
+  if(!shown&&full){ list.innerHTML=`<div class="empty">이 지도 안에는 없어요 · ${toAll(full)}</div>`; bindAll(list); cnt.textContent='검색 0곳'; return; }
+  const row=it=>it.gas!=null?gasRow(it.gas,cy,cx):itemRow(it.r,cy,cx);
+  // 분류를 아무것도 안 골랐거나 대분류 '전체'면: 구역 없이 쭉
+  const flat=U.every||(!S.size&&!gasOn());
+  if(flat){ const L=[...A,...B,...C], lf=renderSearch.lim?renderSearch.lim.A:60;
+    list.innerHTML=(L.length?ord(L,lf).map(row).join('')+(L.length>lf?`<button class="morebtn" data-more="A">더 보기 (${(L.length-lf).toLocaleString()}곳)</button>`:''):'<div class="nores">검색 결과 없음</div>');
+    if(shown<full) list.insertAdjacentHTML('beforeend',`<div class="empty">이 지도 밖에도 있어요 · ${toAll(full)}</div>`); bindAll(list);
+    list.querySelectorAll('[data-more]').forEach(b=>b.addEventListener('click',()=>{ renderSearch.lim={A:lf+60,B:3,C:3}; renderSearch(list,cnt,cy,cx); }));
+    cnt.textContent=`검색 ${shown.toLocaleString()}곳`; return; }
+  const selNames=[...(gasOn()?[GAS]:[]),...U.sel.filter(g=>g!==GAS).flatMap(g=>ONE(g)?[g]:U.all[g]?[g+' 전체']:(U.subs[g]||[]))];
+  const sec=(t,sub,arr,few,id)=>`<div class="sec">${t}${sub?` <small>${e(sub)}</small>`:''}</div>`+(arr.length?ord(arr,few).map(row).join('')+(arr.length>few?`<button class="morebtn" data-more="${id}">더 보기 (${(arr.length-few).toLocaleString()}곳)</button>`:''):'<div class="nores">검색 결과 없음</div>');
+  const lim=renderSearch.lim||{A:40,B:3,C:3};
+  const selGn=U.sel.filter(g=>g!==GAS&&!U.all[g]);   // 소분류가 '전체'인 대분류는 '다른 업종'이 없음
+  list.innerHTML=sec('선택한 업종',selNames.join(' · '),A,lim.A,'A')+(selGn.length?sec(`${selGn.join('·')}의 다른 업종`,'',B,lim.B,'B'):'')+sec('그 밖의 업종','',C,lim.C,'C');
+  if(shown<full) list.insertAdjacentHTML('beforeend',`<div class="empty">이 지도 밖에도 있어요 · ${toAll(full)}</div>`); bindAll(list);
+  list.querySelectorAll('[data-more]').forEach(b=>b.addEventListener('click',()=>{ renderSearch.lim=Object.assign({},lim,{[b.dataset.more]:lim[b.dataset.more]+40}); renderSearch(list,cnt,cy,cx); }));
+  cnt.textContent=`검색 ${shown.toLocaleString()}곳`; }
+renderSearch.n=0;
+function bindAll(list){ list.querySelectorAll('.toAll').forEach(a=>a.addEventListener('click',ev=>{ ev.preventDefault(); state.scope='all'; savePref(); syncFilterUI(); renderList(); })); }
+document.getElementById('q').addEventListener('input',()=>{ renderSearch.lim=null; });
+document.getElementById('list').addEventListener('click',ev=>{ const it=ev.target.closest('.item[data-r]'); if(!it) return; ev.stopImmediatePropagation();
+  const [g,k]=it.dataset.r.split(':').map(Number); const r=ROWS[g]&&ROWS[g][k]; if(r) openRow(r,true); },true);
+// 검색하면 분류 접고 리스트를 캐시백 칩 아래까지 올림
+const qEl=document.getElementById('q');
+qEl.addEventListener('focus',()=>{ collapse(); if(innerWidth<=820){ if(!panelEl().style.height) viewBot=panelEl().getBoundingClientRect().top-document.querySelector('.mapwrap').getBoundingClientRect().top; const st=document.querySelector('.status').getBoundingClientRect(); panelEl().style.height=(innerHeight-st.bottom-8)+'px'; panelEl().classList.remove('min'); document.body.classList.remove('min'); } });
+qEl.addEventListener('blur',()=>{ if(!qEl.value.trim()) panelEl().style.height=''; });
+const _setPanel=setPanel; setPanel=function(min){ if(min||!state.q) panelEl().style.height=''; _setPanel(min); setTimeout(()=>{ fit(); drawOdt(); },280); };
+
+// ---- 새로 그리기 ----
+const _render=render; render=function(){ _render(); if(mixed()) markers.forEach((m,i)=>{ if(i!==selI) m.setMap(null); }); drawOdt(); };
+const _ll=layoutLabels; layoutLabels=function(){ if(mixed()){ LBL.forEach(o=>{ if(o&&o.__on){ o.setMap(null); o.__on=false; } }); return; } _ll(); };
+// 주유소를 눌러도(말풍선·핀·리스트) 분류 열을 접음 — 안 접으면 정보창이 분류 열 밑에 깔림(2026-11-19)
+const _oc=openCard; openCard=function(i,pan){ holdRef(); collapse(); closeStack(); _oc(i,pan); if(mixed()) markers[i].setMap(map); };
+function refresh(){ LIMIT=60; render(); }
+// 지도 준비되면: 주유 핀 바꾸기, 이동·확대 때 다시 그리기, 끌면 분류 접기
+(function wait(){ if(typeof map==='undefined'||!map||!markers.length) return setTimeout(wait,120);
+  ['ok','no','check'].forEach(c=>{ imgs[c]=gasPin(c); imgsBig[c]=gasPin(c,true); }); markers.forEach((m,i)=>m.setImage(imgFor(i)));
+  K.event.addListener(map,'idle',()=>{ drawOdt(); if(state.q) renderList(); });   // 검색 중 지도를 옮기면 범위·가까운 순 다시
+  K.event.addListener(map,'dragstart',()=>{ distFix=null; collapse(); closeStack(); });
+  K.event.addListener(map,'zoom_changed',()=>{ distFix=null; });
+  K.event.addListener(map,'click',()=>{ closeStack(); });
+  refresh(); })();
+// 데이터 목록
+fetch('odt/meta.json?t='+Math.floor(Date.now()/3600000)).then(r=>r.json()).then(m=>{ META=m; META.subIdx={}; m.subs.forEach(([g,s],i)=>{ META.subIdx[m.groups[g]+'|'+s]=i; });
+  const pc=document.getElementById('prepChip'); if(pc) pc.hidden=!!m.cb&&!(m.cbCount&&m.cbCount.prep>0);
+  if(m.fake){ const b=document.createElement('div'); b.className='fakebar'; b.textContent='시험판 · 다른 업종 위치는 가짜예요'; document.querySelector('.status').appendChild(b); }
+  ensure(wantG()).then(refresh); }).catch(()=>{});
+addEventListener('resize',fit);
+draw(); window.__ac={U,saveU};   // 시험용
+})();
 </script>
 </body>
 </html>
