@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페이지 사용법 · 지역화폐 지도</title>
+<meta name="description" content="페이지(PAY地) 지역화폐 지도 사용법 — 업종 고르기, 캐시백 표시, 길찾기, 제보">
+<link rel="canonical" href="https://payji.kr/guide/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="페이지">
+<meta property="og:title" content="페이지 사용법 · 지역화폐 지도"><meta property="og:description" content="페이지(PAY地) 지역화폐 지도 사용법 — 업종 고르기, 캐시백 표시, 길찾기, 제보">
+<meta property="og:image" content="https://payji.kr/og.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://payji.kr/guide/"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B6F63">
+<link rel="icon" type="image/png" href="/favicon.png?v=3"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--teal:#0B6F63;--teal2:#0f9d8a;--mint:#7DD6C4;--gold:#F2B408;--gold2:#A87400;--ink:#1b1f24;--sub:#5b6470;--line:#e4e7eb;--bg:#f6f7f9;
+  --ok:#0f9d8a;--ok-soft:#e3f5f2;--chk:#d98a00;--chk-soft:#fdf2dc;--no:#8a939e;--no-soft:#eef0f2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;color:var(--ink);background:#fff;word-break:keep-all;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+.top .in{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 18px}
+.brand{display:flex;align-items:center;gap:7px;text-decoration:none;flex:none}
+.brand img{width:26px;height:26px;border-radius:7px}
+.brand b{font-size:16px;font-weight:800}
+.brand i{width:3px;height:3px;border-radius:50%;background:#b8bfc7}
+.brand span{font-size:12.5px;color:var(--sub);font-weight:500}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tabs a{text-decoration:none;font-size:14px;font-weight:600;color:var(--sub);padding:7px 12px;border-radius:999px}
+.tabs a.on{background:var(--ok-soft);color:var(--teal)}
+.go{flex:none;text-decoration:none;background:var(--teal);color:#fff;font-size:13.5px;font-weight:700;padding:8px 14px;border-radius:999px}
+@media(max-width:560px){.brand i,.brand span{display:none}.top .in{padding:9px 12px;gap:6px}.tabs a{padding:7px 10px}.go{padding:8px 12px}}
+main{max-width:960px;margin:0 auto;padding:0 18px 40px}
+.hero{padding:72px 18px 64px;background:var(--teal);color:#fff;text-align:center;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:44px 44px;transform:rotate(-8deg) scale(1.3)}
+.hero>*{position:relative}
+.hero img{width:76px;height:76px;border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.pay{display:inline-block;margin-top:18px;font-size:14px;background:rgba(255,255,255,.12);padding:6px 14px;border-radius:999px}
+.pay b{color:var(--gold);font-weight:800;margin-right:6px;letter-spacing:.3px}.pay b span{color:var(--mint)}
+.hero h1{font-size:clamp(28px,5.2vw,46px);line-height:1.3;margin:18px 0 10px;font-weight:800;letter-spacing:-.5px}
+.hero p{margin:0;font-size:clamp(15px,2.2vw,18px);opacity:.88}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:16px;padding:13px 24px;border-radius:999px}
+.btn.y{background:var(--gold);color:#1b1f24}.btn.w{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.qr{display:inline-flex;align-items:center;gap:14px;margin-top:30px;background:#fff;color:var(--ink);border-radius:18px;padding:12px 20px 12px 12px;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.qrimg{width:120px;height:120px}.qrimg svg{width:100%;height:100%;display:block}
+.qrt b{display:block;font-size:19px;letter-spacing:.3px;color:var(--teal)}.qrt span{font-size:13.5px;color:var(--sub);line-height:1.45}
+@media(max-width:560px){.qrimg{width:96px;height:96px}.qrt b{font-size:17px}}
+section{padding:48px 0 8px}
+h2{font-size:clamp(22px,3.4vw,30px);margin:0 0 8px;letter-spacing:-.3px;line-height:1.35}
+.lead{color:var(--sub);font-size:clamp(15px,2vw,17.5px);margin:0 0 22px}
+.kick{display:block;color:var(--teal2);font-size:13px;font-weight:700;letter-spacing:.5px;margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:var(--bg);border-radius:16px;padding:20px 16px;text-align:center}
+.stat b{display:block;font-size:clamp(24px,4vw,34px);color:var(--teal);font-weight:800;line-height:1.2}
+.stat span{font-size:14px;color:var(--sub)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px}
+.card h3{margin:10px 0 4px;font-size:18px}.card p{margin:0;color:var(--sub);font-size:15px}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--ok-soft);display:flex;align-items:center;justify-content:center}
+.ic svg{width:22px;height:22px;stroke:var(--teal);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:640px){.cards{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:16px 8px}.stat span{font-size:12.5px}}
+.note{background:var(--bg);border-radius:14px;padding:16px 18px;color:var(--sub);font-size:14.5px}
+.note b{color:var(--ink)}
+.next{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:44px;padding:22px 24px;border-radius:18px;background:var(--ok-soft);text-decoration:none}
+.next small{display:block;color:var(--teal2);font-weight:700;font-size:13px}
+.next b{font-size:19px}.next em{font-style:normal;font-size:26px;color:var(--teal)}
+.next.prev{background:var(--bg)}.next.prev small{color:var(--sub)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair .next{margin-top:44px}
+@media(max-width:640px){.pair{grid-template-columns:1fr}.pair .next+.next{margin-top:0}}
+footer{text-align:center;color:#9aa1a9;font-size:13px;padding:26px 18px 40px}
+/* 사용법 */
+.steps{counter-reset:s;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.step:before{counter-increment:s;content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center}
+.step h3{margin:4px 0 4px;font-size:18px}.step p{margin:0 0 8px;color:var(--sub);font-size:15px}.step p:last-child{margin-bottom:0}
+.ui{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);white-space:nowrap}
+.chip .d{width:8px;height:8px;border-radius:50%}
+.pbtn{display:inline-block;font-size:13px;font-weight:700;padding:6px 12px;border-radius:9px;background:#fff;border:1px solid var(--line);white-space:nowrap}
+.pbtn.p{background:var(--teal2);color:#fff;border-color:var(--teal2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;font-size:13px;font-weight:600}
+.seg span{padding:5px 11px}.seg span:first-child{background:var(--ok-soft);color:var(--teal)}
+.srch{display:inline-block;font-size:13px;color:#9aa1a9;border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:170px;background:#fff}
+.grp{display:inline-flex;gap:6px;align-items:center}.or{color:var(--sub);font-size:13px;margin:0 2px}
+.rnd{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#eef0f2;color:var(--sub);font-weight:700;font-size:14px;align-items:center;justify-content:center}
+dl.legend{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:14.5px;color:var(--sub)}
+dl.legend dt{margin:0}dl.legend dd{margin:0;align-self:center}
+@media(max-width:480px){.step{grid-template-columns:1fr;gap:6px;padding:16px}.step:before{width:30px;height:30px;font-size:15px}}
+</style>
+</head><body><header class="top"><div class="in">
+<a class="brand" href="/"><img src="/icon-192.png" alt=""><b>페이지</b><i></i><span>지역화폐 지도</span></a>
+<nav class="tabs"><a href="/about/">소개</a><a href="/guide/" class="on">사용법</a></nav>
+<a class="go" href="/">지도 열기</a>
+</div></header><main>
+<section style="padding-top:36px">
+  <span class="kick">사용법</span>
+  <h2>이렇게 쓰면 돼요</h2>
+  <p class="lead">폰이든 컴퓨터든 <b>payji.kr</b>을 열면 바로 지도가 나와요. 가입도 설치도 필요 없어요.</p>
+  <div class="steps">
+    <div class="step"><div><h3>업종 고르기</h3>
+      <div class="ui"><span class="pbtn">분류 선택</span></div>
+      <p>보고 싶은 업종을 골라요. 음식점은 한식·중식처럼 더 잘게 고를 수 있고, '전체'를 고르면 모든 가맹점이 보여요.</p></div></div>
+    <div class="step"><div><h3>캐시백 표시 보기</h3>
+      <dl class="legend">
+        <dt><span class="chip"><span class="d" style="background:var(--ok)"></span>캐시백 제공</span></dt><dd>캐시백이 되는 곳</dd>
+        <dt><span class="chip"><span class="d" style="background:var(--no)"></span>미제공</span></dt><dd>결제는 되지만 캐시백은 없는 곳</dd>
+        <dt><span class="chip"><span class="d" style="background:var(--chk)"></span>확인 필요</span></dt><dd>제보가 들어와 확인 중인 곳</dd>
+      </dl>
+      <p style="margin-top:8px">칩을 눌러 켜고 끄면 원하는 것만 볼 수 있어요.</p></div></div>
+    <div class="step"><div><h3>찾기</h3>
+      <div class="ui"><span class="srch">이름·동네·주소 검색</span><span class="seg"><span>이 지도 안</span><span>대전 전체</span></span></div>
+      <p>가게 이름이나 동네로 검색하거나, 아래 목록에서 찾아요. 목록은 지금 보이는 지도 안 또는 대전 전체로 바꿀 수 있어요. 내 위치 버튼을 누르면 내 주변부터 보여요.</p></div></div>
+    <div class="step"><div><h3>가게 정보·길찾기</h3>
+      <div class="ui"><span class="grp"><span class="pbtn">카카오맵</span><span class="pbtn p">길찾기</span><span class="or">또는</span></span><span class="grp"><span class="pbtn">네이버 지도</span><span class="pbtn p">길찾기</span></span></div>
+      <p>지도의 핀이나 목록을 누르면 가게 카드가 열려요. 주소와 캐시백 여부, 주유소는 기름값까지 보이고, 길찾기를 누르면 고른 지도 앱(카카오맵 또는 네이버 지도)으로 바로 이어져요.</p></div></div>
+    <div class="step"><div><h3>지도 바꾸기</h3>
+      <p>오른쪽 지도 버튼으로 카카오맵과 네이버 지도 중 편한 쪽을 골라요. 길찾기도 고른 지도 앱으로 열려요.</p></div></div>
+    <div class="step"><div><h3>틀린 정보 알려 주기</h3>
+      <div class="ui"><span class="pbtn">캐시백 안 됐어요</span><span class="pbtn">문을 닫았어요</span><span class="pbtn">캐시백 됐어요</span></div>
+      <p>가게 카드 아래 버튼을 한 번 누르면 제보가 돼요. 실수로 누르지 않게 한 번 더 확인해요. 제보가 들어온 곳은 '확인 필요'로 바뀌고, 운영자가 확인해 고쳐요.</p></div></div>
+    <div class="step"><div><h3>홈 화면에 추가하기</h3>
+      <p><b>안드로이드(크롬)</b> 메뉴 ⋮ → '홈 화면에 추가' 또는 '앱 설치'<br><b>아이폰(사파리)</b> 공유 버튼 → '홈 화면에 추가'</p>
+      <p>한 번 추가해 두면 앱처럼 바로 열려요.</p></div></div>
+    <div class="step"><div><h3>공지·게시판·문의</h3>
+      <div class="ui"><span class="rnd">i</span></div>
+      <p>지도 위쪽 i 버튼을 누르면 공지사항, 자유게시판, 운영자에게 말하기가 있어요.</p></div></div>
+  </div>
+</section>
+<div class="pair">
+  <a class="next prev" href="/about/"><span><small>이전</small><b>페이지 소개</b></span><em>←</em></a>
+  <a class="next" href="/"><span><small>바로 써 보기</small><b>지도 열기</b></span><em>→</em></a>
+</div>
+</main>
+<footer>페이지 · 지역화폐 지도 · payji.kr<br>문의는 지도 화면 i 버튼 → '운영자에게 말하기'</footer>
+</body></html>
