@@ -63,7 +63,7 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
   .mtabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
   .ndot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#e5484d;vertical-align:top;margin-left:2px}
   .pill .i{position:relative} .pill .i .ndot{position:absolute;top:0;right:0;margin:0}
-  .mfoots{display:flex;flex:none;border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom)} .mfoots>*{flex:1;text-align:center;border:0;background:none;padding:10px 0;font:12px Pretendard,sans-serif;color:var(--sub);cursor:pointer;text-decoration:none} .mfoots>*+*{border-left:1px solid var(--line)}
+  .mfoots{display:flex;flex:none;border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom)} .mfoots>*{flex:1;text-align:center;border:0;background:none;padding:10px 0;font:12px Pretendard,sans-serif;color:var(--sub);cursor:pointer;text-decoration:none} .mfoots>*+*{border-left:1px solid var(--line)} .mfoots>*:focus:not(:focus-visible){outline:none} .mfoots .ext{font-style:normal;font-size:11px;margin-left:3px;color:#9aa1a9}
   .guide{text-align:left;word-break:keep-all} .dlg:has(.guide)>div{width:min(380px,92vw)} .guide h3{font-size:13.5px;margin:14px 0 4px} .guide h3:first-child{margin-top:2px} .guide p{font-size:13px;line-height:1.6;margin:2px 0;color:#333a42}
   .mbody{flex:1;overflow-y:auto;padding:12px 16px 20px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .nt{border-bottom:1px solid var(--line);padding:11px 0} .nt summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline} .nt summary::-webkit-details-marker{display:none}
@@ -351,7 +351,7 @@ body.big .bi{height:33px;font-size:13.5px} body.big .bsc{max-height:197px}
   <div class="mdesc" id="mdesc"></div>
   <div class="mtabs"><button data-t="notice">공지사항</button><button data-t="board">자유게시판</button><button data-t="talk">운영자에게 말하기</button></div>
   <div class="mbody" id="mbody"></div>
-  <div class="mfoots"><a href="/about/" target="_blank" rel="noopener">페이지 소개</a><a href="/guide/" target="_blank" rel="noopener">사용법</a><button id="guideBtn">이용 안내</button></div>
+  <div class="mfoots"><button id="guideBtn">이용 안내</button><a href="/about/" target="_blank" rel="noopener" title="새 탭에서 열려요">페이지 소개<i class="ext" aria-label="새 탭">↗</i></a><a href="/guide/" target="_blank" rel="noopener" title="새 탭에서 열려요">사용법<i class="ext" aria-label="새 탭">↗</i></a></div>
 </div></div>
 <script>
 // ===== 지도 고르기: 카카오맵 / 네이버 지도 =====
@@ -449,7 +449,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1209-0947`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1209-1511`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);

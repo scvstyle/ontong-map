@@ -70,6 +70,12 @@ h2{font-size:clamp(22px,3.4vw,30px);margin:0 0 8px;letter-spacing:-.3px;line-hei
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair .next{margin-top:44px}
 @media(max-width:640px){.pair{grid-template-columns:1fr}.pair .next+.next{margin-top:0}}
 footer{text-align:center;color:#9aa1a9;font-size:13px;padding:26px 18px 40px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:4px}
+.shot{margin:0;text-align:center}
+.phone{border:7px solid #1b1f24;border-radius:30px;overflow:hidden;background:#1b1f24;box-shadow:0 10px 30px rgba(0,0,0,.14);max-width:270px;margin:0 auto}
+.phone img{display:block;width:100%;height:auto;aspect-ratio:390/720;border-radius:23px}
+.shot figcaption{margin-top:12px;font-size:15px;color:var(--sub)}.shot figcaption b{display:block;color:var(--ink);font-size:16.5px}
+@media(max-width:700px){.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -18px;padding:4px 18px 10px}.shot{flex:0 0 72%;scroll-snap-align:center}}
 /* 사용법 */
 .steps{counter-reset:s;display:grid;gap:14px}
 .step{display:grid;grid-template-columns:44px 1fr;gap:14px;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
@@ -111,6 +117,17 @@ dl.legend dt{margin:0}dl.legend dd{margin:0;align-self:center}
     <div class="stat"><b>8.2만 곳</b><span>대전 가맹점</span></div>
     <div class="stat"><b>13개</b><span>업종 분류</span></div>
     <div class="stat"><b>하루 6번</b><span>기름값 갱신</span></div>
+  </div>
+</section>
+
+<section>
+  <span class="kick">이렇게 생겼어요</span>
+  <h2>폰에서 바로 이렇게 보여요</h2>
+  <p class="lead">실제 화면이에요. 업종을 고르고, 가게를 누르면 캐시백 여부와 길찾기가 바로 나와요.</p>
+  <div class="shots">
+    <figure class="shot"><div class="phone"><img src="/about/s1.webp" alt="업종을 고르는 화면" loading="lazy" width="390" height="720"></div><figcaption><b>업종 고르기</b>음식점은 한식·중식처럼 더 잘게</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="/about/s2.webp" alt="가게 카드 화면" loading="lazy" width="390" height="720"></div><figcaption><b>가게 카드·길찾기</b>캐시백 여부와 길찾기를 한 번에</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="/about/s3.webp" alt="주유소 기름값 화면" loading="lazy" width="390" height="720"></div><figcaption><b>주유소 기름값</b>오피넷 가격을 함께</figcaption></figure>
   </div>
 </section>
 
