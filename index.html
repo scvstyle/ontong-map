@@ -686,6 +686,8 @@ let locBusy=false, lastPos=null;
 function warmLoc(){ try{ if(!navigator.geolocation||!navigator.permissions) return; navigator.permissions.query({name:'geolocation'}).then(s=>{ if(s.state==='granted') navigator.geolocation.getCurrentPosition(p=>{ lastPos=p; startAtMe(); },()=>{},{enableHighAccuracy:false,maximumAge:600000,timeout:20000}); }).catch(()=>{}); }catch(_){} }
 // 첫 화면: 위치를 모르면 대전시청, 알면 내 위치. 화면에서 '보이는 부분'(위 필터와 아래 목록 사이)의 가운데에 오게
 const START={city:{y:36.3504,x:127.3845,level:7}, me:6}; let userTouched=false;
+// 마지막으로 보던 축척을 이 브라우저에 기억해요(localStorage 'mapLevel'). 가운데는 그대로 내 위치/대전시청.
+const SAVED_LV=(()=>{ try{ const v=+localStorage.getItem('mapLevel'); return v>=1&&v<=14?v:0; }catch(_){ return 0; } })();
 function centerOn(ll,level,animate){ const zoom=!!level&&map.getLevel()!==level; if(zoom) map.setLevel(level);
   const mw=document.querySelector('.mapwrap').getBoundingClientRect(), top=document.querySelector('.bar').getBoundingClientRect().bottom-mw.top;
   let bot=mw.height; if(innerWidth<=820) bot=Math.min(bot, panelEl().getBoundingClientRect().top-mw.top);
@@ -694,7 +696,7 @@ function centerOn(ll,level,animate){ const zoom=!!level&&map.getLevel()!==level;
   if(animate&&!zoom) map.panTo(t); else map.setCenter(t); }
 // 대전 밖(또는 PC 위치가 엉뚱하게 잡힌 경우)이면 첫 화면은 대전시청 그대로, 거리 기준도 내 위치 대신 지도 가운데
 function inDJ(p){ const a=p&&p.coords&&p.coords.latitude, o=p&&p.coords&&p.coords.longitude; return a>36.15&&a<36.52&&o>127.22&&o<127.60; }
-function startAtMe(){ if(!map||userTouched||!lastPos||!inDJ(lastPos)) return; userTouched=true; showMe(lastPos,false); centerOn(new K.LatLng(lastPos.coords.latitude,lastPos.coords.longitude), START.me); }
+function startAtMe(){ if(!map||userTouched||!lastPos||!inDJ(lastPos)) return; userTouched=true; showMe(lastPos,false); centerOn(new K.LatLng(lastPos.coords.latitude,lastPos.coords.longitude), SAVED_LV||START.me); }
 warmLoc();
 // 내 위치는 크기가 일정한 파란 점으로(PC는 와이파이로 위치를 잡아 오차가 수백 m라, 오차만큼 원을 그리면 너무 커져요)
 function showMe(pos,move){ const ll=new K.LatLng(pos.coords.latitude,pos.coords.longitude);
@@ -710,17 +712,17 @@ document.getElementById('loc').addEventListener('click',()=>{
     {enableHighAccuracy:true, maximumAge:30000, timeout:15000});
 });
 loadMapSdk(()=>{
-  map = new K.Map(document.getElementById('map'), {center:new K.LatLng(START.city.y,START.city.x), level:START.city.level});
+  map = new K.Map(document.getElementById('map'), {center:new K.LatLng(START.city.y,START.city.x), level:SAVED_LV||START.city.level});
   ['mousedown','touchstart','wheel'].forEach(ev=>document.getElementById('map').addEventListener(ev,()=>{ userTouched=true; },{passive:true}));
   const size=new K.Size(28,28), opt={offset:new K.Point(14,14)}, COL={ok:'#0f9d8a',check:'#d98a00',no:'#8a939e'};
   for(const c in COL){ imgs[c]=new K.MarkerImage(dotSvg(COL[c]),size,opt); imgsBig[c]=new K.MarkerImage(dotSvg(COL[c],true),size,opt); }
   markers = DATA.map((p,i)=>{ const m=new K.Marker({position:new K.LatLng(p.y,p.x), image:imgs[p.c], title:p.n, zIndex:p.c==='no'?1:3}); K.event.addListener(m,'click',()=>{ nextSrc='핀'; openCard(i,false); }); return m; });
   K.event.addListener(map,'click',()=>{ closeCard(); closeInfo(); });
   K.event.addListener(map,'dragstart',()=>{ closeCard(); closeInfo(); });
-  K.event.addListener(map,'idle',()=>{ layoutLabels(); if(state.scope==='view'&&!state.q) renderList(); });
+  K.event.addListener(map,'idle',()=>{ try{ localStorage.setItem('mapLevel',String(map.getLevel())); }catch(_){} layoutLabels(); if(state.scope==='view'&&!state.q) renderList(); });
   let mv=null; try{ mv=JSON.parse(sessionStorage.getItem('mapview')||'null'); sessionStorage.removeItem('mapview'); }catch(_){}
   if(mv&&mv.y){ userTouched=true; map.setLevel(mv.l); map.setCenter(new K.LatLng(mv.y,mv.x)); if(lastPos) showMe(lastPos,false); }  // 지도를 바꾸면 보던 자리 그대로
-  else if(lastPos&&inDJ(lastPos)) startAtMe(); else centerOn(new K.LatLng(START.city.y,START.city.x), START.city.level);
+  else if(lastPos&&inDJ(lastPos)) startAtMe(); else centerOn(new K.LatLng(START.city.y,START.city.x), SAVED_LV||START.city.level);
   render();
   loadReports(); loadPrices();
 });
