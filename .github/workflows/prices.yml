@@ -19,12 +19,16 @@ jobs:
         run: python3 scripts/fetch_prices.py
         env:
           OPINET_KEY: ${{ secrets.OPINET_KEY }}
+      - name: 공지 사본 만들기(구글 주소가 막힌 곳에서도 보이게)
+        continue-on-error: true
+        run: python3 scripts/fetch_notice.py
       - name: 바뀌었으면 저장
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f prices.json ] || exit 0
           git add prices.json
+          [ -f notice.json ] && git add notice.json
           git diff --cached --quiet && exit 0
           git commit -m "가격 갱신 $(TZ=Asia/Seoul date '+%m-%d %H:%M')"
           git pull --rebase -q && git push
