@@ -256,7 +256,7 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
 /* 숫자 원 */
 .mc{width:var(--d);height:var(--d);border-radius:50%;background:rgba(27,31,36,.86);color:#fff;font:700 13px/1 Pretendard,sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 4px rgba(27,31,36,.16),0 2px 6px rgba(0,0,0,.25)}
 /* 같은 건물 펼침: 세로 줄, 5개까지 보이고 나머지는 줄 안에서 끌기 */
-.bst{position:absolute;left:20px;top:-19px}
+.bst{position:absolute;left:20px;top:-19px;-webkit-user-select:none;user-select:none}
 .bsc{display:flex;flex-direction:column;gap:5px;max-height:182px;overflow-y:auto;scrollbar-width:none;padding:2px 6px 8px 2px;overscroll-behavior:contain}
 .bsc::-webkit-scrollbar{display:none}
 .bi{display:flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 3px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 5px rgba(0,0,0,.18);font:600 12.5px Pretendard,sans-serif;color:#1b1f24;white-space:nowrap;flex:none;cursor:pointer}
@@ -449,7 +449,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1222-1034`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1222-1116`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);
@@ -1119,12 +1119,23 @@ const put=(r,el,z,click)=>{ if(click) dragOv(el); const o=new K.CustomOverlay({p
 function clearOv(){ closeStack(); OV.forEach(o=>o.setMap(null)); OV=[]; }
 const pinHTML=(icon,st,n,lab,name,sub)=>`<div class="pc">${ic(icon)}${n>1?`<em>${n}</em>`:''}</div>`+(lab?`<div class="pl pl-${lab}"><b>${e(name)}</b>${sub?`<small>${e(sub)}</small>`:''}</div>`:'');
 function closeStack(){ if(openSt){ if(openSt.host) openSt.host.style.zIndex=openSt.z; openSt.st.remove(); openSt.el.classList.remove('open'); const pl=openSt.el.querySelector('.pl'); if(pl) pl.style.display=''; openSt=null; } }
+// 펼친 목록 위의 휠·마우스 끌기는 목록만 움직임(지도 엔진이 휠을 가져가 지도가 확대·축소되고 목록이 닫히던 것, 2026-12-22)
+// 다 보이는 짧은 목록은 움직일 것이 없으니 전처럼 지도로 보냄. 손가락 끌기는 브라우저가 목록을 움직이므로 그대로 둠
+function stackScroll(st,sc){ const can=()=>sc.scrollHeight>sc.clientHeight+1; let y0=null, t0=0, moved=false;
+  st.addEventListener('wheel',ev=>{ if(ev.ctrlKey||!can()) return; ev.stopPropagation(); if(!sc.contains(ev.target)) sc.scrollTop+=ev.deltaY*(ev.deltaMode?30:1); },{passive:true});
+  ['mousewheel','DOMMouseScroll'].forEach(t=>st.addEventListener(t,ev=>{ if(!ev.ctrlKey&&can()) ev.stopPropagation(); },{passive:true}));
+  sc.addEventListener('pointerdown',ev=>{ moved=false; if(ev.pointerType!=='mouse'||ev.button>0||!can()) return; ev.stopPropagation(); y0=ev.clientY; t0=sc.scrollTop; });
+  sc.addEventListener('pointermove',ev=>{ if(y0===null) return; if(!(ev.buttons&1)){ y0=null; return; }
+    if(!moved){ if(Math.abs(ev.clientY-y0)<6) return; moved=true; try{sc.setPointerCapture(ev.pointerId);}catch(_){} }
+    sc.scrollTop=t0-(ev.clientY-y0); });
+  ['pointerup','pointercancel'].forEach(t=>sc.addEventListener(t,()=>{ y0=null; }));
+  sc.addEventListener('click',ev=>{ if(moved){ ev.stopImmediatePropagation(); ev.preventDefault(); moved=false; } },true); }
 function openStack(el,items,zoomTo,left){ closeStack(); const S=activeSubs(), c=map.getCenter(), cy=la(c), cx=lo(c);
   // 켜진 칩(제공 먼저) → 가까운 순. 멀리 볼 때 숫자 원 하나에 수만 곳이 들 수 있어 앞쪽 100곳만 목록으로(전부 그리면 폰이 몇 초 멈춤, 2026-11-19). 같은 건물(네모)은 확대해도 그대로라 전부
   const MAXS=zoomTo?100:1e9, list=topK(items,MAXS,rk,r=>dist2(r,cy,cx)), more=items.length-list.length;
   const st=document.createElement('div'); st.className='bst'; st.style.left=left+'px';
   st.innerHTML=`<div class="bsc">${list.map((r,i)=>`<button class="bi" data-i="${i}"><span class="mp sm ${stCls(r)}"><span class="pc">${ic(iconOf(r,S))}</span></span>${e(r.n)}</button>`).join('')}${more>0?`<div class="bmore">외 ${more.toLocaleString()}곳 · 지도를 확대해 보세요</div>`:''}</div>`+(zoomTo?`<button class="bz">${ic('zoom')}지도 확대해서 보기</button>`:'');
-  const sc=st.firstChild; sc.addEventListener('scroll',()=>mask(sc),{passive:true});
+  const sc=st.firstChild; sc.addEventListener('scroll',()=>mask(sc),{passive:true}); stackScroll(st,sc);
   st.addEventListener('click',ev=>{ ev.stopPropagation(); const b=ev.target.closest('.bi'); if(b){ openAny(list[+b.dataset.i]); return; }
     if(ev.target.closest('.bz')){ closeStack(); map.setLevel(Math.max(1,map.getLevel()-2),{animate:true}); map.panTo(zoomTo); } });
   el.appendChild(st); el.classList.add('open'); const pl=el.querySelector('.pl'); if(pl) pl.style.display='none';
