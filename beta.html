@@ -451,7 +451,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1222-1202`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1222-1205`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);
@@ -1256,12 +1256,12 @@ function nameSim(a,b){ const d=[...Array(b.length+1).keys()]; for(let i=1;i<=a.l
 async function findPlace(r){ const ps=await kpReady(), key=nameKey(r.n), core=nameCore(r.n), ck=nameKey(core), qs=[r.n.replace(CORPX,'').replace(/\s+/g,' ').trim()]; if(ck.length>=2&&core!==qs[0]) qs.push(core); if(!key) return null;
   const ask=q=>new Promise(ok=>{ const t=setTimeout(()=>ok(null),4000); ps.keywordSearch(q,(d,st)=>{ clearTimeout(t); ok(st==='OK'?d:st==='ZERO_RESULT'?[]:null); },{location:new kakao.maps.LatLng(r.y,r.x),radius:120,sort:'distance'}); });
   let near=false;
-  for(const q of qs){ const d=await ask(q); if(!d) return null;
+  for(const q of qs){ const d=await ask(q)||await ask(q); if(!d) return null;
     for(const x of d){ const k=nameKey(x.place_name); if(!k) continue; if(k===key) return {url:+x.distance<=80?x.place_url:''}; if(k.includes(key)||key.includes(k)||(ck.length>=2&&k.includes(ck))||nameSim(k,key)>=.6) near=true; } 
     if(near) break; }
   return near?{near}:{none:true}; }
 const kxOf=r=>subName(r.s[0]).startsWith('기타')?(kxP||(kxP=fetch(`odt/kx.json?v=${META.base}-${META.rev||1}`).then(x=>x.json()).then(j=>{ const m={}; for(const k in j) j[k].forEach(i=>{ m[i]=k; }); return m; }).catch(()=>{ kxP=null; return {}; }))).then(m=>m[`${r.n}|${r.x}|${r.y}`]||''):Promise.resolve('');
-function nameNote(r,card,ov){ Promise.all([findPlace(r),kxOf(r)]).then(([f,kx])=>{ if(!f||!card.isConnected||cardOv!==ov) return;
+function nameNote(r,card,ov){ Promise.all([findPlace(r),kxOf(r)]).then(([f,kx])=>{ if(!f||cardOv!==ov) return;   // 그새 카드를 닫거나 다른 가게를 열었으면 그만(네이버는 카드가 늦게 붙을 수 있어 isConnected로 보면 안 됨)
   if(f.url&&MAPV!=='naver'){ const a=card.querySelector('.links a:not(.primary)'); if(a) a.href=f.url.replace(/^http:/,'https:'); }
   if(!f.none) return;
   const d=document.createElement('div'); d.className='rn'; d.innerHTML='<span>온통대전 등록 이름이에요.</span> <span>간판과 다를 수 있어요.</span>'+(kx?`<br>등록 업종: <b>${e(kx)}</b>`:''); card.querySelector('.row').after(d);
