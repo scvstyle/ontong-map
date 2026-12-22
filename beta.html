@@ -233,6 +233,7 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
 .empty{padding:22px 14px;text-align:center;font-size:13px;color:#5b6470;line-height:1.7}
 .empty a{color:#0B6F63;font-weight:700;text-decoration:none}
 .sortseg{display:inline-flex;background:var(--no-soft);border-radius:8px;padding:2px;flex:none} .sortseg button{border:0;background:none;font:inherit;font-size:12.5px;color:var(--sub);padding:5px 9px;border-radius:6px} .sortseg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.card .rn{margin:7px 0 0;padding:6px 9px;border-radius:8px;background:#f2f4f6;color:#4b5563;font-size:12.5px;line-height:1.5;word-break:keep-all} .card .rn span{display:inline-block} .card .rn b{font-weight:600;color:#1b1f24}
 .card .cg{color:#0B6F63;font-weight:600;font-size:12.5px;margin:2px 0 4px} .card .cg s{text-decoration:none;color:#9aa3ad;margin:0 3px}
 /* ===== 마커 시안 ===== */
 .mp{position:relative;width:0;height:0}
@@ -387,9 +388,10 @@ function makeNaverShim(){ const N=naver.maps;
     MarkerImage:function(url,size,o){ return {url, size, scaledSize:size, anchor:o&&o.offset}; },
     event:{ addListener:(obj,ev,fn)=>N.Event.addListener(obj._n||obj,ev,fn) },
     load:cb=>cb() }; }
+const KAKAO_SDK='https://dapi.kakao.com/v2/maps/sdk.js?appkey=045e2598dd74f3fa33105b722198772a&autoload=false&libraries=services';   // services: 가게 카드의 등록 이름 안내(allcat.js findPlace)
 function loadMapSdk(cb){ const s=document.createElement('script');
   if(MAPV==='naver'){ s.src='https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=7pzp1heoo6'; s.onload=()=>{ K=makeNaverShim(); cb(); }; }
-  else { s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey=045e2598dd74f3fa33105b722198772a&autoload=false'; s.onload=()=>{ K=kakao.maps; K.load(cb); }; }
+  else { s.src=KAKAO_SDK; s.onload=()=>{ K=kakao.maps; K.load(cb); }; }
   document.head.appendChild(s); }
 </script>
 <script>
@@ -449,7 +451,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1222-1116`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1222-1202`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 function vote(i,result,ops){
   if(ops) return voteSend(i,result,ops);
@@ -1240,6 +1242,31 @@ function drawOdt(){
     d.querySelector('.pc').addEventListener('click',ev=>{ ev.stopPropagation(); if(openSt&&openSt.el===d) return closeStack(); collapse(); openStack(d,m.rows,null,20); });
     put(pos,d,6,true); });
 }
+// ---- 등록 이름 안내(2026-12-22, 사용자 결정) ----
+// 온통대전 등록 이름이 지도에 없는 곳이 절반쯤이라, 카드를 열 때 카카오에서 바로 찾아보고 없으면 한 줄 안내. 같은 이름이 있으면 '카카오맵' 버튼을 그 가게 페이지로.
+// 카카오 정책: 결과도 '있다/없다' 판정도 저장 금지, 미리 한꺼번에 맞춰 두기도 금지, 이용자가 볼 때 실시간 조회만(devtalk 152170·153304·153383) → 여기서 받은 값은 어디에도 남기지 말 것
+let kpP=null, kxP=null;
+function kpReady(){ return kpP||(kpP=new Promise((ok,no)=>{ const fin=()=>{ try{ ok(new kakao.maps.services.Places()); }catch(x){ no(x); } };
+  if(MAPV!=='naver') return fin();
+  const s=document.createElement('script'); s.src=KAKAO_SDK; s.onload=()=>kakao.maps.load(fin); s.onerror=no; document.head.appendChild(s); })); }   // 네이버 지도로 볼 땐 검색용으로만 불러옴
+const CORPX=/\(주\)|㈜|주식회사|유한회사/g, nameKey=s=>nq(s.replace(CORPX,'')).replace(/\([^)]*\)/g,'').replace(/[^0-9a-z가-힣]/g,'');
+const nameCore=s=>s.replace(CORPX,'').replace(/\([^)]*\)/g,'').trim().replace(/\s*(대전|유성|둔산)?[가-힣0-9]{1,6}점$/,'').trim();   // 지점명 떼기
+function nameSim(a,b){ const d=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){ let p=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); p=t; } } return 1-d[b.length]/Math.max(a.length,b.length,1); }
+// 결과: {url} 같은 이름 있음 · {near:true} 비슷한 이름만 있음 · {none:true} 없음 · null 못 물어봄(안내도 안 띄움)
+async function findPlace(r){ const ps=await kpReady(), key=nameKey(r.n), core=nameCore(r.n), ck=nameKey(core), qs=[r.n.replace(CORPX,'').replace(/\s+/g,' ').trim()]; if(ck.length>=2&&core!==qs[0]) qs.push(core); if(!key) return null;
+  const ask=q=>new Promise(ok=>{ const t=setTimeout(()=>ok(null),4000); ps.keywordSearch(q,(d,st)=>{ clearTimeout(t); ok(st==='OK'?d:st==='ZERO_RESULT'?[]:null); },{location:new kakao.maps.LatLng(r.y,r.x),radius:120,sort:'distance'}); });
+  let near=false;
+  for(const q of qs){ const d=await ask(q); if(!d) return null;
+    for(const x of d){ const k=nameKey(x.place_name); if(!k) continue; if(k===key) return {url:+x.distance<=80?x.place_url:''}; if(k.includes(key)||key.includes(k)||(ck.length>=2&&k.includes(ck))||nameSim(k,key)>=.6) near=true; } 
+    if(near) break; }
+  return near?{near}:{none:true}; }
+const kxOf=r=>subName(r.s[0]).startsWith('기타')?(kxP||(kxP=fetch(`odt/kx.json?v=${META.base}-${META.rev||1}`).then(x=>x.json()).then(j=>{ const m={}; for(const k in j) j[k].forEach(i=>{ m[i]=k; }); return m; }).catch(()=>{ kxP=null; return {}; }))).then(m=>m[`${r.n}|${r.x}|${r.y}`]||''):Promise.resolve('');
+function nameNote(r,card,ov){ Promise.all([findPlace(r),kxOf(r)]).then(([f,kx])=>{ if(!f||!card.isConnected||cardOv!==ov) return;
+  if(f.url&&MAPV!=='naver'){ const a=card.querySelector('.links a:not(.primary)'); if(a) a.href=f.url.replace(/^http:/,'https:'); }
+  if(!f.none) return;
+  const d=document.createElement('div'); d.className='rn'; d.innerHTML='<span>온통대전 등록 이름이에요.</span> <span>간판과 다를 수 있어요.</span>'+(kx?`<br>등록 업종: <b>${e(kx)}</b>`:''); card.querySelector('.row').after(d);
+  if(ov.setContent) ov.setContent(card);   // 카카오는 처음 높이로 자리를 잡아 둠 → 다시 맞춤(안 하면 카드가 아래로 자라 핀을 덮음)
+  fitCard(); }).catch(()=>{}); }
 // ---- 가게 정보창 ----
 function openRow(r,pan){ holdRef(); collapse(); closeStack(); closeCard(); const S=activeSubs();
   const L=placeLinks({n:r.n,x:r.x,y:r.y,a:'대전 '+r.a.split(/[,(]/)[0].trim(),g:'',nn:''});   // 지도 검색엔 건물 주소까지만(층·호·동 빼고)
@@ -1253,7 +1280,7 @@ function openRow(r,pan){ holdRef(); collapse(); closeStack(); closeCard(); const
   el.querySelector('.x').addEventListener('click',ev=>{ ev.stopPropagation(); closeCard(); });
   const pin=document.createElement('div'); pin.className='mp big '+stCls(r); pin.innerHTML=pinHTML(iconOf(r,S));
   cardPin=new K.CustomOverlay({position:new K.LatLng(r.y,r.x),content:pin,xAnchor:.5,yAnchor:.5,zIndex:9}); cardPin.setMap(map);
-  cardOv=new K.CustomOverlay({position:new K.LatLng(r.y,r.x),content:el.firstChild,yAnchor:1,zIndex:10,clickable:true}); cardOv.setMap(map);
+  const el0=el.firstChild; cardOv=new K.CustomOverlay({position:new K.LatLng(r.y,r.x),content:el0,yAnchor:1,zIndex:10,clickable:true}); cardOv.setMap(map); nameNote(r,el0,cardOv);
   if(innerWidth<=820){ if(preCardMin===null) preCardMin=panelEl().classList.contains('min'); setPanel(true); }
   if(pan) map.panTo(new K.LatLng(r.y,r.x)); setTimeout(fitCard, pan?450:280); }
 const hideGas=hideCard; hideCard=function(){ const j=selI; hideGas(); if(j>=0&&mixed()&&markers[j]) markers[j].setMap(null); if(cardOv){ cardOv.setMap(null); cardOv=null; } if(cardPin){ cardPin.setMap(null); cardPin=null; } };
