@@ -463,7 +463,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1223-0136`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1226-1028`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 async function vote(i,result,ops){
   const p=DATA[i], prev=lsGet('vote:'+p.ap);
@@ -677,8 +677,9 @@ document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value
 // 지도 위에 떠 있는 제목·필터·버튼·말풍선을 끌어도 지도가 움직이게
 function shiftMap(dx,dy){ const pj=map.getProjection(), c=pj.containerPointFromCoords(map.getCenter()); map.setCenter(pj.coordsFromContainerPoint(new K.Point(c.x-dx,c.y-dy))); }
 const DRAG_ENDS=new Set(); addEventListener('pointerup',()=>DRAG_ENDS.forEach(f=>f()),true); addEventListener('pointercancel',()=>DRAG_ENDS.forEach(f=>f()),true);
+// 펼친 목록(.bst)은 핀 안에 들어 있어, 목록을 미는 손가락이 여기로도 와서 지도가 한 번에 16~20px씩 밀렸음 → 목록에서 시작한 손가락은 무시(2026-12-26). 마우스는 allcat.js stackScroll
 function dragPan(el){ let st=null, moved=false;
-  el.addEventListener('pointerdown',e=>{ if(e.button>0) return; st={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId}; moved=false; });
+  el.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'&&e.target.closest&&e.target.closest('.bst')){ st=null; moved=false; return; } if(e.button>0) return; st={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId}; moved=false; });
   el.addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id||!map) return;
     if(e.pointerType==='mouse'&&!(e.buttons&1)){ end(); return; }  // 버튼을 뗀 뒤 지나가기만 하는 마우스는 끌기 아님
     if(!moved){ if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<6) return; moved=true; closeCard(); closeInfo(); dragging=true; try{el.setPointerCapture(e.pointerId);}catch(_){} }
