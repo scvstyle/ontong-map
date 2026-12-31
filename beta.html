@@ -151,6 +151,7 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
   .vote .vb button{flex:1;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 0;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
   .vote .vb button:hover{background:#f2f6f5}
   .vote button:disabled{opacity:.5;cursor:default}
+  .opsb{border:1px dashed var(--ok);background:var(--ok-soft);border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px} .opsb small{display:block;color:var(--sub);margin:2px 0 8px;font-size:12px} .opsr{display:flex;align-items:center;gap:6px;margin-top:6px} .opsr span{flex:1} .opsr select{height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;padding:0 6px}
   .vote .ops{display:block;width:100%;margin-top:6px;border:1px dashed var(--ok);background:var(--ok-soft);color:var(--ok);border-radius:9px;padding:7px 0;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
   .vote .msg{font-size:12px;color:var(--ok);font-weight:600;margin-top:4px;min-height:1em}
   .notice a{color:var(--ok);font-weight:600}
@@ -439,14 +440,15 @@ async function guardSend(){ if(netChk) return false; netChk=true; const tm=setTi
 // 구글 '웹에 게시' CSV는 가끔 옛 버전(줄이 더 적은)을 돌려줘요. 시트는 줄이 늘기만 하니, 전에 받은 것보다 적으면 전 것을 써요(30분 지나면 새것 인정)
 async function fetchStable(url,key){ const t=await fetch(url+'&t='+Date.now()).then(r=>{ if(!r.ok) throw new Error('csv'); return r.text(); }).catch(e=>{ NET.bad=Date.now(); throw e; }); NET.ok=Date.now();
   const rows=parseCSV(t); let c=null; try{ c=JSON.parse(localStorage.getItem('csv:'+key)||'null'); }catch(_){}
-  if(c&&c.rows&&c.rows.length>rows.length&&Date.now()-c.at<1800000) return c.rows;
+  if(!OPS&&c&&c.rows&&c.rows.length>rows.length&&Date.now()-c.at<1800000) return c.rows;
   try{ localStorage.setItem('csv:'+key, JSON.stringify({at:Date.now(),rows})); }catch(_){} return rows; }
 function loadReports(){
   if(!FORM||!FORM.reports) return;
   fetchStable(FORM.reports,'rep').then(all=>{
     const rows=all.slice(1); const last={};
     const lastO={};   // 다른 업종(2026-12-04)은 같은 건물에 가게가 많아 '이름|주소'로 구분
-    for(const r of rows){ if(r.length<4) continue; last[r[3].trim()]={res:r[1].trim(),ts:shortDate(r[0])}; lastO[r[2].trim()+'|'+r[3].trim()]={res:r[1].trim(),ts:shortDate(r[0])}; }
+    window.REPN=rows.filter(r=>r[1]&&r[1]!==OPS_VAL).length;
+    for(const r of rows){ if(r.length<4||!r[1]) continue; last[r[3].trim()]={res:r[1].trim(),ts:shortDate(r[0])}; lastO[r[2].trim()+'|'+r[3].trim()]={res:r[1].trim(),ts:shortDate(r[0])}; }
     if(window.odtReports) odtReports(lastO); else window.REP_O0=lastO;
     let changed=false;
     DATA.forEach(p=>{ const L=last[p.a]; if(L){ applyReport(p,L.res,L.ts); changed=true; } });
@@ -472,7 +474,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1231-2201`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1231-2249`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 async function vote(i,result,ops){
   const p=DATA[i], prev=lsGet('vote:'+p.ap);
@@ -873,9 +875,16 @@ async function boardAct(a,id){
 }
 
 // --- 운영자에게 말하기 ---
-function talkHtml(){ return `<div class="talk"><textarea class="ta" id="talkText" maxlength="${MAXLEN}" style="min-height:180px" placeholder="고칠 점, 제안, 협업 문의 등 무엇이든 편하게 적어 주세요."></textarea>
+// 제보가 몰려 오면 시트 스크립트가 보류함(apps_script/report_guard.gs). 한꺼번에 정리하는 버튼은 운영자 링크에서만 보이고, 키가 맞을 때만 시트가 처리함
+const repOps=()=>!OPS?'':`<div class="opsb"><b>제보 관리</b><small>운영자에게만 보여요 · 지도에 반영된 제보 ${window.REPN??'?'}건</small>
+  <div class="opsr"><span>보류한 제보</span><button class="btn" data-a="talkdrop">모두 버리기</button><button class="btn" data-a="talkapply">모두 반영</button></div>
+  <div class="opsr"><span>반영된 제보</span><select id="undoSpan"><option value="1h">최근 1시간</option><option value="24h" selected>최근 24시간</option><option value="7d">최근 7일</option></select><button class="btn" data-a="talkundo">되돌리기</button></div></div>`;
+async function repClean(a){ const sp=document.getElementById('undoSpan'), v=sp?sp.value:'24h', n=sp?sp.selectedOptions[0].textContent:'';
+  const [q,ok,act]=a==='talkdrop'?['보류한 제보를 모두 버릴까요?<br>지도에는 아무것도 바뀌지 않아요.','버리기','drop']:a==='talkapply'?["보류한 제보를 모두 지도에 반영할까요?<br>그 가게들이 '확인 필요'로 바뀌어요.",'반영','apply']:[`${n} 동안 반영된 제보를<br>모두 되돌릴까요?<br>진짜 제보도 함께 되돌아가요.`,'되돌리기','undo|'+v];
+  if(!await dlg(q,ok,'취소')||!(await guardSend())) return; formSend('운영자 제보정리','',act,'',OPS_TOKEN); dlg('보냈어요. 결과는 메일로 와요.<br>지도에는 몇 분 뒤에 보여요.'); }
+function talkHtml(){ return `${repOps()}<div class="talk"><textarea class="ta" id="talkText" maxlength="${MAXLEN}" style="min-height:180px" placeholder="고칠 점, 제안, 협업 문의 등 무엇이든 편하게 적어 주세요."></textarea>
   <div class="wrow"><span class="sp"></span><button class="btn" data-a="talkcancel">취소</button><button class="btn pri" data-a="talksend">보내기</button></div></div>`; }
-async function talkAct(a){ if(a==='talkretry') return renderModal(); let ta=document.getElementById('talkText');
+async function talkAct(a){ if(a==='talkretry') return renderModal(); if(OPS&&['talkdrop','talkapply','talkundo'].includes(a)) return repClean(a); let ta=document.getElementById('talkText');
   if(a==='talkcancel'){ ta.value=''; return closeModal(); }
   if(!(ta.value||'').trim()) return toast('내용을 적어 주세요.'); if(!(await guardSend())) return;
   ta=document.getElementById('talkText'); const text=((ta&&ta.value)||'').trim(); if(!text) return; const why=sendBlock(text); if(why) return dlg(why);
