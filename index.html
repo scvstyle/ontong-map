@@ -469,7 +469,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1231-1633`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1231-1650`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 async function vote(i,result,ops){
   const p=DATA[i], prev=lsGet('vote:'+p.ap);
@@ -1185,6 +1185,11 @@ function fitStack(st,sc,left){ const mw=document.querySelector('.mapwrap').getBo
   let p=put(r.left); if(!p.ok){ const q=put(x0-left-w); if(q.ok){ p=q; st.classList.add('lft'); } else { p=put(Math.max(L,Math.min(r.left,R-w))); if(p.hit.length) p=put(Math.max(L,Math.min(...p.hit.map(u=>u.left))-6-w)); } }
   if(p.h<r.height) sc.style.maxHeight=Math.max(60,sc.offsetHeight-(r.height-p.h))+'px';
   st.style.left=(left+p.x-r.left)+'px'; st.style.top=(st.offsetTop+p.y-y0)+'px'; }
+// 묶음 자리를 기준으로 확대한 뒤, 보이는 지도(목록 창 위쪽) 가운데로 옮김(2026-12-31)
+// 확대 애니메이션 중에 panTo를 부르면 카카오가 무시해서, 지도 전체의 가운데(폰에서는 목록 창에 덮인 곳) 기준으로 확대되고 묶음은 화면 밖으로 나갔음 → 확대가 끝난 뒤(idle) 옮길 것
+function zoomInto(ll,by){ const lv=Math.max(1,map.getLevel()-by); userTouched=true; if(lv===map.getLevel()){ centerOn(ll,0,true); return; }
+  let done=false; const go=()=>{ if(done) return; done=true; if(K.event.removeListener) K.event.removeListener(map,'idle',go); if(!dragging&&map.getLevel()===lv) centerOn(ll,0,true); };
+  K.event.addListener(map,'idle',go); setTimeout(go,1200); map.setLevel(lv,{animate:true,anchor:ll}); }
 function openStack(el,items,zoomTo,left){ closeStack(); const S=activeSubs(), [cy,cx]=viewCtr();
   // 켜진 칩(제공 먼저) → 가까운 순. 멀리 볼 때 숫자 원 하나에 수만 곳이 들 수 있어 앞쪽 100곳만 목록으로(전부 그리면 폰이 몇 초 멈춤, 2026-11-19). 같은 건물(네모)은 확대해도 그대로라 전부
   const MAXS=zoomTo?100:1e9, list=topK(items,MAXS,rk,r=>dist2(r,cy,cx)), more=items.length-list.length;
@@ -1192,7 +1197,7 @@ function openStack(el,items,zoomTo,left){ closeStack(); const S=activeSubs(), [c
   st.innerHTML=`<div class="bsc">${list.map((r,i)=>`<button class="bi" data-i="${i}"><span class="mp sm ${stCls(r)}"><span class="pc">${ic(iconOf(r,S))}</span></span><span class="bn">${e(r.n)}</span></button>`).join('')}${more>0?`<div class="bmore">외 ${more.toLocaleString()}곳 · 지도를 확대해 보세요</div>`:''}</div>`+(zoomTo?`<button class="bz">${ic('zoom')}지도 확대해서 보기</button>`:'');
   const sc=st.firstChild; sc.addEventListener('scroll',()=>mask(sc),{passive:true}); stackScroll(st,sc);
   st.addEventListener('click',ev=>{ ev.stopPropagation(); const b=ev.target.closest('.bi'); if(b){ openAny(list[+b.dataset.i]); return; }
-    if(ev.target.closest('.bz')){ closeStack(); map.setLevel(Math.max(1,map.getLevel()-2),{animate:true}); map.panTo(zoomTo); } });
+    if(ev.target.closest('.bz')){ closeStack(); zoomInto(zoomTo,2); } });
   el.appendChild(st); el.classList.add('open'); const pl=el.querySelector('.pl'); if(pl) pl.style.display='none';
   fitStack(st,sc,left); requestAnimationFrame(()=>mask(sc)); const host=el.parentElement, z=host?host.style.zIndex:''; if(host) host.style.zIndex='1000'; openSt={el,st,host,z}; }
 const dist2=(r,cy,cx)=>{ const dy=r.y-cy, dx=(r.x-cx)*0.807; return dx*dx+dy*dy; };   // 위도 36°에서 경도 1°≈0.807×위도 1°
@@ -1392,14 +1397,15 @@ async function renderSearch(list,cnt,cy,cx){ const q=state.q, my=++renderSearch.
   // 주유소도 다른 업종처럼 캐시백 칩으로 거르지 않고 정렬에만 씀. 주유·충전을 안 골랐으면 유종 상관없이 이름으로
   const gasQ=p=>{ const k=p.c, o=state[k]; state[k]=true; anyFuel=!gasOn(); try{ return visGas(p); } finally{ state[k]=o; anyFuel=false; } };
   DATA.forEach((p,i)=>{ if(!gasQ(p)) return; (gasOn()?A:C).push({gas:i,p}); });
+  const own=it=>it.gas!=null?gasQ(it.p):hitR(it.r);   // 우리 검색에 나온 곳(지도 밖이라 목록에 안 보여도 '대전 전체'로 볼 수 있으니 포함)
   const ord=(x,n)=>topK(x,n,rankOf,it=>dist2(it.p||it.r,cy,cx));   // 켜진 칩 → 가까운 순, 보여줄 n개만
   // '이 지도 안'이면 검색도 지금 지도 안에서만. 밖에 더 있으면 '대전 전체' 안내
   const full=A.length+B.length+C.length;
   if(state.scope==='view'&&map){ const X=scopeBox(), inb=it=>{ const o=it.p||it.r; return o.y<=X.n&&o.y>=X.s&&o.x>=X.w&&o.x<=X.e; }; [A,B,C].forEach(arr=>{ const k=arr.filter(inb); arr.length=0; arr.push(...k); }); }
   const shown=A.length+B.length+C.length, toAll=n=>`<a href="#" class="toAll">대전 전체에 ${n.toLocaleString()}곳</a>`;
-  if(!shown&&full){ list.innerHTML=`<div class="empty">이 지도 안에는 없어요 · ${toAll(full)}</div>`; bindAll(list); cnt.textContent='검색 0곳'; kkAttach(list,q,full); return; }
+  if(!shown&&full){ list.innerHTML=`<div class="empty">이 지도 안에는 없어요 · ${toAll(full)}</div>`; bindAll(list); cnt.textContent='검색 0곳'; kkAttach(list,q,full,own); return; }
   // 하나도 없으면 한 줄만. 바로 아래에 카카오맵 이름으로 찾은 곳이 붙으므로 '검색 결과 없음'이라고 하지 않음(말이 어긋남)
-  if(!full){ list.innerHTML='<div class="nores">온통대전 등록 이름으로는 없어요</div>'; cnt.textContent='검색 0곳'; kkAttach(list,q,full); return; }
+  if(!full){ list.innerHTML='<div class="nores">온통대전 등록 이름으로는 없어요</div>'; cnt.textContent='검색 0곳'; kkAttach(list,q,full,own); return; }
   const row=it=>it.gas!=null?gasRow(it.gas,cy,cx):itemRow(it.r,cy,cx);
   // 분류를 아무것도 안 골랐거나 대분류 '전체'면: 구역 없이 쭉
   const flat=U.every||(!S.size&&!gasOn());
@@ -1407,7 +1413,7 @@ async function renderSearch(list,cnt,cy,cx){ const q=state.q, my=++renderSearch.
     list.innerHTML=(L.length?ord(L,lf).map(row).join('')+(L.length>lf?`<button class="morebtn" data-more="A">더 보기 (${(L.length-lf).toLocaleString()}곳)</button>`:''):'<div class="nores">검색 결과 없음</div>');
     if(shown<full) list.insertAdjacentHTML('beforeend',`<div class="empty">이 지도 밖에도 있어요 · ${toAll(full)}</div>`); bindAll(list);
     list.querySelectorAll('[data-more]').forEach(b=>b.addEventListener('click',()=>{ renderSearch.lim={A:lf+60,B:3,C:3}; renderSearch(list,cnt,cy,cx); }));
-    cnt.textContent=`검색 ${shown.toLocaleString()}곳`; kkAttach(list,q,full); return; }
+    cnt.textContent=`검색 ${shown.toLocaleString()}곳`; kkAttach(list,q,full,own); return; }
   const selNames=[...(gasOn()?[GAS]:[]),...U.sel.filter(g=>g!==GAS).flatMap(g=>ONE(g)?[g]:U.all[g]?[g+' 전체']:(U.subs[g]||[]))];
   const sec=(t,sub,arr,few,id)=>`<div class="sec">${t}${sub?` <small>${e(sub)}</small>`:''}</div>`+(arr.length?ord(arr,few).map(row).join('')+(arr.length>few?`<button class="morebtn" data-more="${id}">더 보기 (${(arr.length-few).toLocaleString()}곳)</button>`:''):'<div class="nores">검색 결과 없음</div>');
   const lim=renderSearch.lim||{A:40,B:3,C:3};
@@ -1415,7 +1421,7 @@ async function renderSearch(list,cnt,cy,cx){ const q=state.q, my=++renderSearch.
   list.innerHTML=sec('선택한 업종',selNames.join(' · '),A,lim.A,'A')+(selGn.length?sec(`${selGn.join('·')}의 다른 업종`,'',B,lim.B,'B'):'')+sec('그 밖의 업종','',C,lim.C,'C');
   if(shown<full) list.insertAdjacentHTML('beforeend',`<div class="empty">이 지도 밖에도 있어요 · ${toAll(full)}</div>`); bindAll(list);
   list.querySelectorAll('[data-more]').forEach(b=>b.addEventListener('click',()=>{ renderSearch.lim=Object.assign({},lim,{[b.dataset.more]:lim[b.dataset.more]+40}); renderSearch(list,cnt,cy,cx); }));
-  cnt.textContent=`검색 ${shown.toLocaleString()}곳`; kkAttach(list,q,full); }
+  cnt.textContent=`검색 ${shown.toLocaleString()}곳`; kkAttach(list,q,full,own); }
 renderSearch.n=0;
 // ---- 카카오맵 이름으로 찾기(2026-12-31 본판 반영) ----
 // 간판 이름이 온통대전 등록 이름과 달라 검색에 안 걸릴 때: 검색어를 카카오 장소 검색에 바로 물어 위치를 알아내고, 그 건물에 등록된 가맹점을 보여 줌.
@@ -1427,24 +1433,26 @@ const KKG={FD6:['음식점','카페·디저트'],CE7:['카페·디저트','음�
 const kkGroups=x=>KKG[x.category_group_code]||(c=>/미용|네일|이발/.test(c)?['미용']:/반려|애견|동물/.test(c)?['반려동물']:/스포츠|레저/.test(c)?['운동·여가']:/자동차/.test(c)?['자동차',GAS]:/슈퍼|식품|시장/.test(c)?['마트·식품']:null)(x.category_name||'');
 // 카카오는 비슷한 글자만 있어도 돌려줌('땀땀' → '한땀한땀') → 검색어와 이름이 닮은 것만 씀: 검색 낱말이 모두 들어 있거나, 전체가 60% 넘게 비슷할 때
 const kkLike=(q,n)=>{ const k=nameKey(n), a=nameKey(q); return !!a&&(k.includes(a)||q.split(/\s+/).filter(Boolean).every(t=>k.includes(nameKey(t)))||nameSim(k,a)>=.6); };
-function kkMatch(x){ const ks=new Set([bKey(x.road_address_name),bKey(x.address_name)].filter(Boolean)), y=+x.y, X=+x.x, g=kkGroups(x), key=nameKey(x.place_name), same=[], cat=[]; let oth=0;   // oth: 같은 건물이지만 다른 업종인 가맹점 수
-  const see=(n,a,it,gs)=>{ if(!ks.has(bKey(a))) return; const k=nameKey(n), c=nameKey(nameCore(n)); if(k&&key&&(k===key||(Math.min(k.length,key.length)>=2&&(k.includes(key)||key.includes(k)))||(c.length>=2&&key.includes(c))||nameSim(k,key)>=.6)) same.push(it); else if(!g||gs.some(v=>g.includes(v))) cat.push(it); else oth++; };
+// own(가맹점): 우리 검색에 이미 나온 곳인지. 그 주소에 그런 가맹점이 있으면 위 목록에 있는 가게로 보고 카카오맵 결과에서 뺌(dup, 2026-12-31)
+function kkMatch(x,own){ const ks=new Set([bKey(x.road_address_name),bKey(x.address_name)].filter(Boolean)), y=+x.y, X=+x.x, g=kkGroups(x), key=nameKey(x.place_name), same=[], cat=[]; let oth=0, dup=false;   // oth: 같은 건물이지만 다른 업종인 가맹점 수
+  const see=(n,a,it,gs)=>{ if(!ks.has(bKey(a))) return; if(own&&own(it)) dup=true; const k=nameKey(n), c=nameKey(nameCore(n)); if(k&&key&&(k===key||(Math.min(k.length,key.length)>=2&&(k.includes(key)||key.includes(k)))||(c.length>=2&&key.includes(c))||nameSim(k,key)>=.6)) same.push(it); else if(!g||gs.some(v=>g.includes(v))) cat.push(it); else oth++; };
   for(const i in ROWS) for(const r of ROWS[i]) if(Math.abs(r.y-y)<.003&&Math.abs(r.x-X)<.0037) see(r.n,r.a,{r},r.s.map(grpName));
   DATA.forEach((p,i)=>{ if(Math.abs(p.y-y)<.003&&Math.abs(p.x-X)<.0037) see(p.n,p.a,{gas:i,p},[GAS]); });
-  return {x,same,cat,g,oth}; }
+  return {x,same,cat,g,oth,dup}; }
 async function kkAsk(q){ const ps=await kpReady(); return new Promise(ok=>{ const t=setTimeout(()=>ok(null),5000); ps.keywordSearch(q,(d,st)=>{ clearTimeout(t); ok(st==='OK'?d.filter(x=>/^대전/.test(x.address_name||x.road_address_name)):st==='ZERO_RESULT'?[]:null); },{rect:'127.24,36.18,127.56,36.50'}); }); }
 function kkHTML(cy,cx){ const row=it=>it.gas!=null?gasRow(it.gas,cy,cx):itemRow(it.r,cy,cx), L=KK.list; if(KK.wait) return '<div class="nores">카카오맵에서 찾는 중…</div>'; if(!L) return '<div class="nores">카카오맵에 물어보지 못했어요. 잠시 뒤 다시 검색해 주세요.</div>';
+  if(!L.length&&KK.dup) return '<div class="nores">더 찾은 가맹점이 없어요</div>';
   const has=L.filter(m=>m.same.length||m.cat.length), show=has.slice(0,KK.lim);
   if(!show.length) return `<div class="nores">${L.length?`카카오맵의 '${e(L[0].x.place_name)}' 주소에는 ${L[0].oth?'같은 업종의':'등록된'} 가맹점이 없어요`:'카카오맵에서도 찾지 못했어요'}</div>`;
   return show.map(m=>{ const i=L.indexOf(m), a=(m.x.road_address_name||m.x.address_name).replace(/^대전(광역시)?\s*/,''), gn=(m.g&&m.cat.length&&m.g.length===1?m.g[0]+' ':m.x.category_group_name?m.x.category_group_name+' ':'');
     return `<div class="kp"><b>${e(m.x.place_name)}</b><small>${e(a)}</small></div>`+(m.same.length?m.same.map(row).join(''):'<div class="kn">이 이름으로 등록된 가맹점은 못 찾았어요</div>'+(KK.open.has(i)?`<div class="kn">같은 가게인지는 간판을 확인해 주세요</div>`+m.cat.map(row).join(''):`<button class="morebtn" data-kk="${i}">같은 건물의 ${e(gn)}가맹점 ${m.cat.length}곳 보기</button>`)); }).join('')+(has.length>show.length?`<button class="morebtn" data-kkm="1">카카오맵 결과 더 보기 (${has.length-show.length}곳)</button>`:''); }
 function kkDraw(){ const box=document.querySelector('#list .kk'); if(!box||!KK) return; const [cy,cx]=refPt(); box.innerHTML='<div class="sec">카카오맵 이름으로 찾은 곳</div>'+kkHTML(cy,cx); }
-function kkFind(q,wait){ if(KK&&KK.q===q){ kkDraw(); return; } KK={q,wait:true,list:null,open:new Set(),lim:3}; kkDraw(); const my=KK; clearTimeout(kkT);
-  kkT=setTimeout(async()=>{ if(KK!==my) return; let d=null; try{ d=await kkAsk(q); }catch(_){} if(KK!==my) return; my.wait=false; my.list=d&&d.filter(x=>kkLike(q,x.place_name)).map(kkMatch).sort((a,b)=>(b.same.length>0)-(a.same.length>0)); kkDraw(); },wait); }
+function kkFind(q,wait,own){ if(KK&&KK.q===q){ kkDraw(); return; } KK={q,wait:true,list:null,open:new Set(),lim:3}; kkDraw(); const my=KK; clearTimeout(kkT);
+  kkT=setTimeout(async()=>{ if(KK!==my) return; let d=null; try{ d=await kkAsk(q); }catch(_){} if(KK!==my) return; my.wait=false; const ms=d&&d.filter(x=>kkLike(q,x.place_name)).map(x=>kkMatch(x,own)); my.list=ms&&ms.filter(m=>!m.dup).sort((a,b)=>(b.same.length>0)-(a.same.length>0)); my.dup=!!ms&&ms.some(m=>m.dup); kkDraw(); },wait); }
 // 검색 결과 아래에 붙임: 결과가 하나도 없으면 바로 찾고, 있으면 한 줄 링크로(누르면 찾음)
-function kkAttach(list,q,full){ if(q.length<2){ KK=null; return; } const on=!full||(KK&&KK.q===q); if(!on) KK=null;
+function kkAttach(list,q,full,own){ if(q.length<2){ KK=null; return; } const on=!full||(KK&&KK.q===q); if(!on) KK=null;
   list.insertAdjacentHTML('beforeend',on?'<div class="kk"></div>':'<div class="empty kkl">찾는 가게가 없나요? <a href="#" class="kkgo">카카오맵 이름으로 찾기</a></div>');
-  if(on) kkFind(q,full?0:600); else list.querySelector('.kkgo').addEventListener('click',ev=>{ ev.preventDefault(); const d=document.createElement('div'); d.className='kk'; list.querySelector('.kkl').replaceWith(d); kkFind(q,0); }); }
+  if(on) kkFind(q,full?0:600,own); else list.querySelector('.kkgo').addEventListener('click',ev=>{ ev.preventDefault(); const d=document.createElement('div'); d.className='kk'; list.querySelector('.kkl').replaceWith(d); kkFind(q,0,own); }); }
 document.getElementById('list').addEventListener('click',ev=>{ const b=ev.target.closest('[data-kk],[data-kkm]'); if(!b||!KK) return; if(b.dataset.kkm) KK.lim+=5; else KK.open.add(+b.dataset.kk); kkDraw(); });
 function bindAll(list){ list.querySelectorAll('.toAll').forEach(a=>a.addEventListener('click',ev=>{ ev.preventDefault(); state.scope='all'; savePref(); syncFilterUI(); renderList(); })); }
 document.getElementById('q').addEventListener('input',()=>{ renderSearch.lim=null; });
