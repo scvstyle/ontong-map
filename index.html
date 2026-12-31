@@ -472,7 +472,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1231-2000`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1231-2201`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 async function vote(i,result,ops){
   const p=DATA[i], prev=lsGet('vote:'+p.ap);
@@ -800,12 +800,15 @@ let BRD={rows:[],at:0,err:false}, bv={post:null,replyTo:null};
 async function loadBoard(force){ if(!FORM||!FORM.board) return; if(!force&&Date.now()-BRD.at<20000) return;
   try{ BRD.rows=(await fetchStable(FORM.board,'board')).slice(1).filter(r=>r[1]).map(r=>({t:parseKT(r[0]),type:r[1],nick:r[2]||'',meta:r[3]||'',text:r[4]||''})); BRD.at=Date.now(); BRD.err=false; }
   catch(_){ BRD.err=true; } }
+// 폼에는 누구나 아무 글자나 직접 보낼 수 있음 → 글 번호는 우리가 만든 모양(rid: 영문 소문자·숫자 10자)만 받고, 같은 번호로 또 온 글은 버림(2026-12-31 점검)
+const okId=x=>/^[a-z0-9]{10}$/.test(x||''), okOwn=x=>/^[0-9a-f]{16}$/.test(x||'');
 async function boardModel(){
   const have=new Set(BRD.rows.map(r=>r.type+'|'+r.meta)), now=Date.now();
   const fresh=LS.get('pend',[]).filter(p=>now-p.t<1800000&&!have.has(p.type+'|'+p.meta)); LS.set('pend',fresh);
   const rows=[...BRD.rows,...fresh.map(p=>({...p,local:true}))].sort((a,b)=>a.t-b.t);
-  const items={}, posts=[], acts={};
+  const items=Object.create(null), posts=[], acts=Object.create(null);
   for(const r of rows){ const f=r.meta.split('|');
+    if(r.type==='게시글'?!okId(f[1])||!okOwn(f[2])||items[f[1]]:r.type==='댓글'?!okId(f[1])||!okId(f[2])||!okOwn(f[4])||items[f[1]]:!okId(f[0])) continue;
     if(r.type==='게시글'&&f[0]==='p'&&f[1]) posts.push(items[f[1]]={id:f[1],kind:'p',nick:r.nick,t:r.t,text:r.text,owner:f[2]||'',kids:[],all:[],local:r.local});
     else if(r.type==='댓글'&&f[0]==='c'&&f[1]) items[f[1]]={id:f[1],kind:'c',post:f[2],parent:f[3]||'',nick:r.nick,t:r.t,text:r.text,owner:f[4]||'',kids:[],local:r.local};
     else if(['삭제','신고','운영자 숨김','운영자 복구'].includes(r.type)) (acts[f[0]]=acts[f[0]]||[]).push({type:r.type,t:r.t,x:f[1]||''}); }
@@ -814,14 +817,16 @@ async function boardModel(){
     const ops=a.filter(x=>x.type.startsWith('운영자')), last=ops[ops.length-1];
     if(last&&last.type==='운영자 숨김') it.hidden=true;
     else { const since=last?last.t:0; it.reports=new Set(a.filter(x=>x.type==='신고'&&x.t>=since).map(x=>x.x)).size; if(it.reports>=REPORT_HIDE) it.hidden=true; } }
+  for(const id in items){ const it=items[id]; if(!it.local&&!it.text.trim()) it.hidden=true; }   // 지운 글·가린 글은 공개 시트에서 내용이 빠져서 옴
   for(const id in items){ const c=items[id]; if(c.kind!=='c') continue; const p=items[c.post]; if(!p||p.kind!=='p') continue; p.all.push(c); const par=c.parent&&items[c.parent]; (par&&par.kind==='c'?par.kids:p.kids).push(c); }
   posts.sort((a,b)=>b.t-a.t); return {items,posts:posts.filter(p=>!p.deleted)}; }
 const mine=id=>LS.get('mine',{})[id];
 const alive=c=>!c.deleted;
 function canDelete(it,M){ if(it.kind==='p') return !it.all.some(alive); const p=M.items[it.post]; return !(p&&p.all.some(c=>c!==it&&alive(c)&&c.t>=it.t)) && !it.kids.some(alive); }
 function actsHtml(it){ const me=mine(it.id), rep=LS.get('rep',{})[it.id];
-  return `<div class="acts">${it.kind==='c'?`<button data-a="reply" data-id="${it.id}">답글</button>`:''}${me?`<button data-a="del" data-id="${it.id}">삭제</button>`:`<button data-a="rep" data-id="${it.id}" ${rep?'disabled':''}>${rep?'신고함':'신고'}</button>`}${OPS?(it.hidden?`<button data-a="show" data-id="${it.id}">운영자: 복구</button>`:`<button data-a="hide" data-id="${it.id}">운영자: 숨기기</button>`):''}</div>`; }
+  return `<div class="acts">${it.kind==='c'?`<button data-a="reply" data-id="${esc(it.id)}">답글</button>`:''}${me?`<button data-a="del" data-id="${esc(it.id)}">삭제</button>`:`<button data-a="rep" data-id="${esc(it.id)}" ${rep?'disabled':''}>${rep?'신고함':'신고'}</button>`}${OPS?(it.hidden?`<button data-a="show" data-id="${esc(it.id)}">운영자: 복구</button>`:`<button data-a="hide" data-id="${esc(it.id)}">운영자: 숨기기</button>`):''}</div>`; }
 function metaHtml(it){ return `<div class="meta"><b>${esc(it.nick||'익명')}</b><span>${ago(it.t)}</span>${it.local?'<span class="tag loc">올리는 중 · 다른 사람에겐 1~5분 뒤 보여요</span>':''}${OPS&&it.hidden?'<span class="tag hid">숨김</span>':''}${OPS&&it.reports?`<span class="tag">신고 ${it.reports}</span>`:''}</div>`; }
+const txt=it=>it.text?esc(it.text):'<span style="color:var(--sub)">가린 글이에요. 내용은 알림 메일에 있어요.</span>';   // 운영자에게만 보임
 const netBox=(what,act)=>`<div class="empty netbox">${netMsg(what)}<button class="btn" data-a="${act}">다시 확인</button></div>`;
 async function boardHtml(){
   await loadBoard(); if(BRD.err&&!BRD.rows.length) return netBox('게시판을 열','refresh');
@@ -829,16 +834,16 @@ async function boardHtml(){
   if(bv.post){ const p=M.items[bv.post]; if(!p||p.deleted||(p.hidden&&!OPS)){ bv.post=null; return boardHtml(); }
     const cm=(c,depth,pnick)=>{ const shown=alive(c)&&(!c.hidden||OPS); const kids=c.kids.map(k=>cm(k,depth+1,c.nick)).join('');
       if(!shown&&!kids) return ''; const d=Math.min(depth,2);
-      const body=shown?`${metaHtml(c)}<div class="txt">${depth>=2?`<span class="at">@${esc(pnick)}</span> `:''}${esc(c.text)}</div>${actsHtml(c)}`:`<div class="gone">${c.deleted?'삭제된 댓글이에요.':'신고가 많아 가려진 댓글이에요.'}</div>`;
+      const body=shown?`${metaHtml(c)}<div class="txt">${depth>=2?`<span class="at">@${esc(pnick||'익명')}</span> `:''}${txt(c)}</div>${actsHtml(c)}`:`<div class="gone">${c.deleted?'삭제된 댓글이에요.':'신고가 많아 가려진 댓글이에요.'}</div>`;
       return `<div class="cm d${d}">${body}</div>${kids}`; };
     const cms=p.kids.map(c=>cm(c,0,p.nick)).join('');
     const to=bv.replyTo&&M.items[bv.replyTo];
-    return `<button class="back" data-a="list">← 목록</button>${metaHtml(p)}<div class="txt">${esc(p.text)}</div>${actsHtml(p)}
+    return `<button class="back" data-a="list">← 목록</button>${metaHtml(p)}<div class="txt">${txt(p)}</div>${actsHtml(p)}
       <div class="cmts">${cms||'<div class="empty">첫 댓글을 남겨 보세요.</div>'}</div>
       <div class="cw">${to?`<div class="to">↳ <b>${esc(to.nick)}</b>님에게 답글 <button data-a="noreply">×</button></div>`:''}<textarea class="ta" id="cmtText" maxlength="${MAXLEN}" placeholder="${to?'답글을 남겨 주세요':'댓글을 남겨 주세요'}"></textarea>
       <div class="wrow"><span>${esc(nick)}</span><span class="sp"></span><button class="btn pri" data-a="cmt">${to?'답글 달기':'댓글 달기'}</button></div></div>`; }
   const list=M.posts.filter(p=>!p.hidden||OPS).map(p=>{ const n=p.all.filter(c=>alive(c)&&(!c.hidden||OPS)).length;
-    return `<div class="post" data-a="open" data-id="${p.id}">${metaHtml(p)}<div class="txt">${esc(p.text)}</div><div class="meta">댓글 ${n}</div></div>`; }).join('');
+    return `<div class="post" data-a="open" data-id="${esc(p.id)}">${metaHtml(p)}<div class="txt">${txt(p)}</div><div class="meta">댓글 ${n}</div></div>`; }).join('');
   return `<div class="wr"><textarea class="ta" id="postText" maxlength="${MAXLEN}" placeholder="자유롭게 이야기해 주세요"></textarea>
     <div class="wrow"><span>내 별명: ${esc(nick)}</span><span class="sp"></span><button class="btn pri" data-a="post">올리기</button></div></div>
     <div class="bhead"><span>${BRD.err?'글을 불러오지 못했어요.':`글 ${M.posts.filter(p=>!p.hidden||OPS).length}개`}</span><span class="sp"></span><button data-a="refresh">새로고침</button></div>
@@ -864,7 +869,7 @@ async function boardAct(a,id){
   if(a==='rep'){ if(!await dlg(`이 ${it.kind==='p'?'글':'댓글'}을 신고할까요?<br>서로 다른 사람의 신고가 ${REPORT_HIDE}번 쌓이면 가려져요.`,'신고하기','취소')) return; if(!(await guardSend())) return;
     const why=sendBlock(''); if(why) return dlg(why); const meta=`${id}|${myDev()}`; formSend('신고','',meta,''); pend('신고','',meta,''); markSent('');
     const r=LS.get('rep',{}); r[id]=1; LS.set('rep',r); toast('신고했어요.'); return renderModal(); }
-  if(OPS&&(a==='hide'||a==='show')){ if(!(await guardSend())) return; const type=a==='hide'?'운영자 숨김':'운영자 복구'; formSend(type,'',id,'',OPS_TOKEN); pend(type,'',id,''); toast(a==='hide'?'숨겼어요.':'복구했어요.'); return renderModal(); }
+  if(OPS&&(a==='hide'||a==='show')){ if(!(await guardSend())) return; const type=a==='hide'?'운영자 숨김':'운영자 복구'; formSend(type,'',id,'',OPS_TOKEN); pend(type,'',id,''); toast(a==='hide'?'숨겼어요.':'복구했어요. 1~5분 뒤 다시 보여요.'); return renderModal(); }
 }
 
 // --- 운영자에게 말하기 ---
@@ -887,7 +892,7 @@ async function renderModal(top){ const b=document.getElementById('mbody'); const
   document.querySelectorAll('.mtabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===mtab));
   const draft={}; ['postText','cmtText','talkText'].forEach(k=>{ const e=document.getElementById(k); if(e) draft[k]=e.value; });
   b.innerHTML = mtab==='notice' ? noticeHtml() : mtab==='board' ? (b.innerHTML.includes('class="wr"')||b.innerHTML.includes('class="cw"') ? b.innerHTML : '<div class="empty">불러오는 중…</div>') : talkHtml();
-  if(mtab==='board') b.innerHTML = await boardHtml();
+  if(mtab==='board') b.innerHTML = await boardHtml().catch(()=>netBox('게시판을 열','refresh'));
   if(mtab==='talk'&&NET.bad>NET.ok&&!(await canSend())&&mtab==='talk'&&!draft.talkText) b.innerHTML = netBox('','talkretry');   // 막힌 네트워크면 쓰기 전에 알림
   for(const k in draft){ const e=document.getElementById(k); if(e&&!e.value) e.value=draft[k]; }
   b.scrollTop=keep; document.getElementById('mdesc').innerHTML=`<b style="color:var(--ink)">온통대전 캐시백 정보를 모은 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요. 가맹점 자료 기준 2026-11-18${PU?` · 가격 오피넷 ${esc(when(PU))}`:''}`; }
