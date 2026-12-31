@@ -307,6 +307,7 @@ body.big .empty,body.big .sec,body.big .nores,body.big .morebtn{font-size:13.5px
 body.big .card{font-size:14px} body.big .card h3{font-size:17px} body.big .card .cg{font-size:13.5px}
 body.big .mp .pl b{font-size:12.5px} body.big .mp .pl small{font-size:10.5px}
 body.big .mp .pc{width:28px;height:28px} body.big .mp .pc svg{width:16px;height:16px}
+body.big .mp.sm,body.big .mp.sm .pc{width:26px;height:26px} body.big .mp.sm .pc svg{width:14px;height:14px}   /* 목록 아이콘: 지도 핀 크기(28px)가 걸려 아래로 처지고 이름에 붙던 것(2026-12-31) */
 body.big .bi{height:33px;font-size:13.5px} body.big .bsc{max-height:197px}
 /* '지도 확대해서 보기'가 없는 목록(최대 확대·같은 건물)은 그 자리만큼 6개까지(2026-12-31) */
 .bst.nz .bsc{max-height:217px} body.big .bst.nz .bsc{max-height:235px}
@@ -471,7 +472,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1231-1919`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 1231-2000`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 async function vote(i,result,ops){
   const p=DATA[i], prev=lsGet('vote:'+p.ap);
