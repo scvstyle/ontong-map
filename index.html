@@ -29,7 +29,7 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
 <style>
   :root{
     --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --sub:#5b6470; --line:#e4e7eb;
-    --ok:#0f9d8a; --ok-soft:#e3f5f2; --chk:#d98a00; --chk-soft:#fdf2dc; --no:#8a939e; --no-soft:#eef0f2; --accent:#0f9d8a;
+    --ok:#0f9d8a; --ok-soft:#e3f5f2; --chk:#7A5AE0; --chk-soft:#efebfc; --no:#8a939e; --no-soft:#eef0f2; --accent:#0f9d8a;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;font-family:Pretendard Variable,Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg)}
@@ -142,8 +142,8 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
   .card h3{margin:2px 22px 4px 0;font-size:15.5px}
   .card .x{position:absolute;right:2px;top:0;width:40px;height:40px;border:0;background:none;font-size:20px;color:#999;cursor:pointer;z-index:2}
   .card .row{color:var(--sub);margin:2px 0}
-  .card .why{background:var(--chk-soft);color:#8a5a00;border-radius:8px;padding:6px 8px;margin:8px 0 4px;font-size:12.5px;word-break:keep-all;overflow-wrap:anywhere}
-  .card .why details{margin:3px 0 0;color:#8a5a00;font-size:11.5px} .card .why summary{cursor:pointer;opacity:.8}
+  .card .why{background:var(--chk-soft);color:#5438b0;border-radius:8px;padding:6px 8px;margin:8px 0 4px;font-size:12.5px;word-break:keep-all;overflow-wrap:anywhere}
+  .card .why details{margin:3px 0 0;color:#5438b0;font-size:11.5px} .card .why summary{cursor:pointer;opacity:.8}
   .card details{margin-top:6px;color:var(--sub);font-size:12px}
   .card .links{display:flex;gap:8px;margin-top:10px}
   .card .links a{flex:1;text-align:center;text-decoration:none;font-weight:600;font-size:13px;border-radius:9px;padding:8px 0;border:1px solid var(--line);color:var(--ink)}
@@ -248,7 +248,7 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
 .mp{position:relative;width:0;height:0}
 .mp .pc{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.32);border:2px solid #fff;box-sizing:border-box;cursor:pointer}
 .mp .pc svg{width:15px;height:15px;stroke-width:2.2}
-.st-ok .pc{background:#0f9d8a;color:#fff} .st-no .pc{background:#8a939e;color:#fff} .st-check .pc{background:#d98a00;color:#fff}
+.st-ok .pc{background:#0f9d8a;color:#fff} .st-no .pc{background:#8a939e;color:#fff} .st-check .pc{background:#7A5AE0;color:#fff}
 .st-prep .pc{background:#fff;color:#3b4450;border:2px solid #6b7480}
 .mp.big .pc{width:34px;height:34px;box-shadow:0 0 0 4px rgba(11,111,99,.28),0 2px 6px rgba(0,0,0,.3)} .mp.big .pc svg{width:19px;height:19px}
 .mp.st-prep.big .pc{border-color:#0B6F63;color:#0B6F63}
@@ -333,6 +333,36 @@ body.big .bi{height:33px;font-size:13.5px} body.big .bsc{max-height:197px}
 @keyframes ldr{to{transform:rotate(360deg)}}
 @media (max-width:820px){ .ldp{position:fixed;bottom:calc(42% + 14px);transition:bottom .2s} body.min .ldp{bottom:110px} .ldp:has(button){flex-direction:column} }
 body.big .ldp{font-size:14px} body.big .ldp button{font-size:13.5px}
+/* ===== 오른쪽 위 버튼과 화폐(2027-01-01) ===== */
+/* 켜면 그 색으로 꽉 차게. 구분선 위 = 지역화폐(캐시백), 아래 = 전국 공통 화폐 */
+.status .chip{font-weight:500} .status .chip.on{color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.2)} .status .chip.on .dot{background:#fff!important}
+.status .chip[data-f=ok].on{background:#0D8F7E;border-color:#0D8F7E} .status .chip[data-f=no].on,.status .chip[data-f=prep].on{background:#6B7480;border-color:#6B7480}
+.csep{width:84px;height:3px;border-radius:2px;background:#F2B408;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 1px 5px rgba(0,0,0,.18);margin:4px 2px} body.big .csep{width:96px}
+/* 화폐 색: --cu 진한 색(버튼·핀 테두리), --cu-t 글씨, --cu-s 옅은 바탕 */
+.cu-onnuri{--cu:#FC5602;--cu-t:#D94600;--cu-s:#FFEBE0}
+.b-cu{background:var(--cu-s);color:var(--cu-t)}
+.status .chip[class*=cu-] .dot{background:#fff;border:3px solid var(--cu);box-sizing:border-box;width:12px;height:12px} body.mini .status .chip[class*=cu-] .dot{width:10px;height:10px}
+.status .chip[class*=cu-].on{background:var(--cu);border-color:var(--cu)} .status .chip[class*=cu-].on .dot{background:transparent!important;border-color:#fff}
+/* 화폐를 켰을 때 핀 테두리. 펼친 목록이 핀 안에 들어 있으므로 반드시 '>' 로 */
+.mp.cur>.pc{box-shadow:0 0 0 2.5px var(--cu),0 1px 4px rgba(0,0,0,.28)} .mp.sm.cur>.pc{box-shadow:0 0 0 2px var(--cu)}
+.mp.big.cur>.pc,.mp.bld.open.cur>.pc{box-shadow:0 0 0 3px var(--cu),0 0 0 7px rgba(27,31,36,.14),0 2px 6px rgba(0,0,0,.3)}
+/* 목록 왼쪽 칸: 너비를 고정해(네 글자 '확인필요' 기준) 가게 이름 줄을 맞춤. 캐시백 아래에 화폐 표시 */
+.item .bcol{grid-row:1 / span 3;grid-column:1;display:flex;flex-direction:column;gap:4px;align-self:start;margin-top:2px;width:47px}
+.item .bcol .badge{align-self:stretch;margin:0;padding:3px 0;text-align:center;letter-spacing:-.2px} .item .bcol .b-prep{padding:2px 0}
+body.big .item .bcol{width:52px}
+/* 한도·혜택: i 안내창 설명 아래 한 줄과 창 */
+.bnrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;flex:none;margin:0 16px 8px;padding:9px 11px;border:1px solid #f3dfa0;border-radius:10px;background:#FFF9E8;font:500 12px Pretendard Variable,Pretendard,sans-serif;color:var(--sub);text-align:left;cursor:pointer}
+.bnrow i{width:18px;height:18px;border-radius:50%;background:#F2B408;color:#fff;font:800 11px/18px Pretendard Variable,Pretendard,sans-serif;text-align:center} .bnrow>b{font-size:13px;font-weight:700;color:var(--ink)} .bnrow>span{margin-left:auto;white-space:nowrap} .bnrow em{font-style:normal;font-weight:800;color:var(--b)}
+body.big .bnrow{font-size:13px} body.big .bnrow>b{font-size:14.5px}
+.dlg.bn>div{width:min(360px,92vw);max-height:88vh;overflow-y:auto;padding:14px 16px 16px;word-break:keep-all}
+.bnh{display:flex;align-items:center;margin-bottom:10px} .bnh b{flex:1;font-size:16px;font-weight:800}
+.bnc{border:1px solid var(--line);border-radius:12px;padding:11px 13px 11px;margin-bottom:10px} .bnc,.bnrow span{--b:#0B6F63;--bs:#E4F3F0} .bnc.bn-onnuri,.bnrow .bn-onnuri{--b:#D94600;--bs:#FFEBE0}
+.bnt{display:flex;align-items:baseline;gap:5px} .bnt b{font-size:14.5px;font-weight:800} .bnt small{font-size:12px;color:var(--sub)} .bnt span{margin-left:auto;font-size:12px;color:var(--sub)} .bnt em{font-style:normal;font-size:21px;font-weight:800;color:var(--b);letter-spacing:-.5px;line-height:1.2}
+.bnc dl{margin:7px 0 0} .bnc dl div{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:1.75} .bnc dt{color:var(--sub)} .bnc dd{margin:0;font-weight:700}
+.bnc .lim{margin-top:6px;padding:4px 9px;border-radius:8px;background:var(--bs)} .bnc .lim dt,.bnc .lim dd{color:var(--b);font-weight:700}
+.bnc p{margin:7px 0 0;font-size:12px;line-height:1.5;color:var(--sub)} .bnc a{display:inline-block;margin-top:7px;font-size:12.5px;font-weight:700;color:var(--b);text-decoration:none}
+.bnf{margin:0;font-size:12px;line-height:1.5;color:var(--sub)} .bnb .empty{padding:24px 0}
+body.big .bnc dl div{font-size:14.5px} body.big .bnc p,body.big .bnf{font-size:13px} body.big .bnc a{font-size:13.5px}
 </style>
 </head>
 <body>
@@ -358,7 +388,6 @@ body.big .ldp{font-size:14px} body.big .ldp button{font-size:13.5px}
       <div class="status">
         <span class="chip on" data-f="ok"><span class="dot" style="background:var(--ok)"></span>캐시백 제공</span>
         <span class="chip" data-f="no"><span class="dot" style="background:var(--no)"></span>미제공</span>
-        <span class="chip" data-f="check"><span class="dot" style="background:var(--chk)"></span>확인 필요</span>
       </div>
       <div class="ctrls">
         <div class="ctrl zoomctl"><button id="zin" aria-label="확대" title="확대">+</button><button id="zout" aria-label="축소" title="축소">−</button></div>
@@ -371,7 +400,7 @@ body.big .ldp{font-size:14px} body.big .ldp button{font-size:13.5px}
 <div class="modal" id="modal" hidden><div class="msheet" role="dialog" aria-label="안내">
   <div class="mhead"><b>페이지 · 지역화폐 지도</b><button class="mx" aria-label="닫기">×</button></div>
   <div class="mwhy"><b>PAY<span>地</span></b> 페이(Pay) 되는 곳(地)을 한 페이지에</div>
-  <div class="mdesc" id="mdesc">온통대전 캐시백 정보를 모은 참고용 지도예요.</div>
+  <div class="mdesc" id="mdesc">온통대전 캐시백과 온누리 가맹점을 모은 참고용 지도예요.</div>
   <div class="mtabs"><button data-t="notice">공지사항</button><button data-t="board">자유게시판</button><button data-t="talk">운영자에게 말하기</button></div>
   <div class="mbody" id="mbody"></div>
   <div class="mfoots"><button id="guideBtn">이용 안내</button><a href="/about/" target="_blank" rel="noopener" title="새 탭에서 열려요">페이지 소개<i class="ext" aria-label="새 탭">↗</i></a><a href="/guide/" target="_blank" rel="noopener" title="새 탭에서 열려요">사용법<i class="ext" aria-label="새 탭">↗</i></a></div>
@@ -489,7 +518,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 0101-1146`].join(' | ').slice(0,480); }
+    `검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 0101-2310`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 async function vote(i,result,ops){
   const p=DATA[i], prev=lsGet('vote:'+p.ap);
@@ -512,10 +541,10 @@ function voteSend(i,result,ops,dlgSec){
   fetch(FORM.action,{method:'POST',mode:'no-cors',body}).then(()=>{ if(!ops) lsSet(key,String(Date.now())); msg.textContent=ops?'앱 표시대로 되돌렸어요.':'고마워요! 확인 필요로 옮기고 운영자에게 알렸어요.'; const t=new Date(); applyReport(p,result,`${t.getMonth()+1}/${t.getDate()}`); markers[i].setImage(imgFor(i)); render(); cardBadge(p.c); })
     .catch(()=>{ msg.textContent='전송에 실패했어요. 잠시 후 다시 눌러 주세요.'; document.querySelectorAll('.vote button').forEach(b=>b.disabled=false); });
 }
-const state = {ok:true, no:false, check:false, q:'', fuel:'B027', scope:'view'};
+const state = {ok:true, no:false, q:'', fuel:'B027', scope:'view'};
 // 마지막에 고른 유종·상태·리스트 범위를 이 브라우저에 기억해 둬요
-const PREF_KEYS=['fuel','ok','no','check','scope'];
-try{ const sp=JSON.parse(localStorage.getItem('pref')||'null'); if(sp){ if(['B027','D047','K015'].includes(sp.fuel)) state.fuel=sp.fuel; ['ok','no','check'].forEach(k=>{ if(typeof sp[k]==='boolean') state[k]=sp[k]; }); if(sp.scope==='all'||sp.scope==='view') state.scope=sp.scope; } }catch(_){}
+const PREF_KEYS=['fuel','ok','no','scope'];   // 옛 설정의 check(확인 필요 버튼)는 버림(2027-01-01)
+try{ const sp=JSON.parse(localStorage.getItem('pref')||'null'); if(sp){ if(['B027','D047','K015'].includes(sp.fuel)) state.fuel=sp.fuel; ['ok','no'].forEach(k=>{ if(typeof sp[k]==='boolean') state[k]=sp[k]; }); if(sp.scope==='all'||sp.scope==='view') state.scope=sp.scope; } }catch(_){}
 function savePref(){ try{ const o={}; PREF_KEYS.forEach(k=>o[k]=state[k]); localStorage.setItem('pref',JSON.stringify(o)); }catch(_){} }
 // 오피넷 가격 (하루 4번 갱신되는 prices.json). 정가 그대로 보여줘요
 const FUEL={B027:'휘발유',D047:'경유',K015:'LPG'};
@@ -539,13 +568,16 @@ function sells(p){ const s=p.o&&PR[p.o]; if(s&&s.p&&Object.keys(s.p).length) ret
 const SYN=[[/\((cu|gs\s?25|bhc|bbq)\)/g,''],[/gs\s?25/g,'지에스25'],[/(^|[^a-z])gs(?![a-z])/g,'$1지에스'],[/(^|[^a-z])cu(?![a-z])/g,'$1씨유'],[/bhc/g,'비에이치씨'],[/bbq/g,'비비큐'],[/바게뜨/g,'바게트'],[/베스킨/g,'배스킨'],[/프랜즈/g,'프렌즈'],[/까페/g,'카페'],[/센타/g,'센터'],[/스토아/g,'스토어'],[/써비스/g,'서비스'],[/코리아세븐|바이더웨이/g,'세븐일레븐']];
 const nq=s=>{ s=s.toLowerCase(); for(const [a,b] of SYN) s=s.replace(a,b); return s.replace(/\s+/g,''); };
 const qToks=()=>state.q.replace(/gs\s+25/g,'gs25').split(/\s+/).filter(Boolean).map(nq), qHit=h=>{ h=nq(h); return qToks().every(t=>h.includes(t)); };
+// 오른쪽 위 버튼으로 거르기. '확인 필요'는 버튼이 따로 없고 미제공에 들어감(2027-01-01). allcat.js가 온누리까지 보도록 바꿈
+let shows=p=>!!state[p.c==='check'?'no':p.c];
+let curTags=()=>'', curDates=()=>'';   // 카드에 붙는 화폐 표시, 안내창의 화폐 자료 기준일(allcat.js가 채움)
 function visible(p){
-  if(!state[p.c] || !sells(p)) return false;
+  if(!shows(p) || !sells(p)) return false;
   if(state.q){ const h=(p.n+' '+p.an+' '+p.b+' '+p.a+' '+p.ap+' '+p.g+' '+(p.dn||'')+' '+p.rec.map(r=>r.name).join(' ')+' '+(p.t==='충전소'?'충전소 lpg':'주유소')).toLowerCase(); if(!qHit(h)) return false; }
   return true;
 }
 let map, overlay, markers=[], imgs={}, imgsBig={}, selI=-1;
-const imgFor = i => (i===selI?imgsBig:imgs)[DATA[i].c];
+let imgKey=p=>p.c; const imgFor = i => (i===selI?imgsBig:imgs)[imgKey(DATA[i])]||(i===selI?imgsBig:imgs)[DATA[i].c];   // allcat.js가 온누리 테두리 핀을 더함
 // 카드의 '지도에서 보기'·'길찾기'는 고른 지도 쪽 앱·웹으로 열어요
 // 제보는 주소로 맞추므로 이름을 바꿔도 괜찮아요. 지도 회사가 준 이름·좌표·장소 링크는 저장하지 않아요
 DATA.forEach(p=>{ p.n0=p.n; });   // 이름은 어느 지도로 보든 같음(오피넷 상호, 2026-12-22)
@@ -569,7 +601,7 @@ function card(p,i){
   const L=placeLinks(p);
   const recs = p.rec.map(r=>`${esc(r.name)} — ${r.cashback==='제공'?'캐시백 제공':'미제공'}`).join('<br>');
   return `<div class="card"><button class="x" onclick="closeCard()">×</button>
-    <span class="badge ${BADGE[p.c]}" style="font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px">${LABEL[p.c]}</span>
+    <span class="badge ${BADGE[p.c]}" style="font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px">${LABEL[p.c]}</span>${curTags(p)}
     <h3>${esc(p.n)}</h3>
     <div class="row">${esc(p.a)}</div>
     ${p.b?`<div class="row">${esc(p.b)}${p.t==='충전소'?' · 충전소':''}</div>`:''}
@@ -760,7 +792,7 @@ loadMapSdk(()=>{
   { const mf=document.getElementById('mapfail'); if(mf) mf.remove(); }
   map = new K.Map(document.getElementById('map'), {center:new K.LatLng(START.city.y,START.city.x), level:SAVED_LV||START.city.level});
   ['mousedown','touchstart','wheel'].forEach(ev=>document.getElementById('map').addEventListener(ev,()=>{ userTouched=true; },{passive:true}));
-  const size=new K.Size(28,28), opt={offset:new K.Point(14,14)}, COL={ok:'#0f9d8a',check:'#d98a00',no:'#8a939e'};
+  const size=new K.Size(28,28), opt={offset:new K.Point(14,14)}, COL={ok:'#0f9d8a',check:'#7A5AE0',no:'#8a939e'};
   for(const c in COL){ imgs[c]=new K.MarkerImage(dotSvg(COL[c]),size,opt); imgsBig[c]=new K.MarkerImage(dotSvg(COL[c],true),size,opt); }
   markers = DATA.map((p,i)=>{ const m=new K.Marker({position:new K.LatLng(p.y,p.x), image:imgs[p.c], title:p.n, zIndex:p.c==='no'?1:3}); K.event.addListener(m,'click',()=>{ nextSrc='핀'; openCard(i,false); }); return m; });
   K.event.addListener(map,'click',()=>{ closeCard(); closeInfo(); });
@@ -918,7 +950,7 @@ async function talkAct(a){ if(a==='talkretry') return renderModal(); if(OPS&&['t
 // --- 창 열고 닫기 ---
 let mtab='notice';
 function guideHtml(){ return `<div class="guide">
-<h3>정보 안내</h3><p>캐시백은 온통대전 자료, 기름값은 오피넷 가격이에요.</p><p>실제와 다를 수 있으니 결제 전에 앱이나 매장에서 확인해 주세요.</p>
+<h3>정보 안내</h3><p>캐시백은 온통대전, 온누리는 소상공인시장진흥공단, 기름값은 오피넷 자료예요.</p><p>실제와 다를 수 있으니 결제 전에 앱이나 매장에서 확인해 주세요.</p>
 <h3>게시판</h3><p>자유롭게 써 주세요. 다만 부적절한 글은 운영자가 가릴 수 있어요.</p>
 <h3>개인정보</h3><p>회원가입이 없고, 이름·연락처 같은 개인정보를 요구하지 않아요.</p><p>'내 위치'는 지도를 옮기고 거리를 재는 데만 쓰고, 저장하거나 보내지 않아요.</p>
 <h3>문의</h3><p>'운영자에게 말하기' 탭으로 편하게 남겨 주세요.</p></div>`; }
@@ -929,7 +961,7 @@ async function renderModal(top){ const b=document.getElementById('mbody'); const
   if(mtab==='board') b.innerHTML = await boardHtml().catch(()=>netBox('게시판을 열','refresh'));
   if(mtab==='talk'&&NET.bad>NET.ok&&!(await canSend())&&mtab==='talk'&&!draft.talkText) b.innerHTML = netBox('','talkretry');   // 막힌 네트워크면 쓰기 전에 알림
   for(const k in draft){ const e=document.getElementById(k); if(e&&!e.value) e.value=draft[k]; }
-  b.scrollTop=keep; document.getElementById('mdesc').innerHTML=`<b style="color:var(--ink)">온통대전 캐시백 정보를 모은 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요. 가맹점 자료 기준 2026-11-18${PU?` · 가격 오피넷 ${esc(when(PU))}`:''}`; }
+  b.scrollTop=keep; document.getElementById('mdesc').innerHTML=`<b style="color:var(--ink)">온통대전 캐시백과 온누리 가맹점을 모은 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요. 가맹점 자료 기준 2026-11-18${curDates()}${PU?` · 가격 오피넷 ${esc(when(PU))}`:''}`; }
 function openModal(tab){ mtab=tab||(markNoticeDot()?'notice':(mtab||'notice')); bv.post=null; bv.replyTo=null; document.getElementById('modal').hidden=false; closeCard(); renderModal(true); }
 function closeModal(){ document.getElementById('modal').hidden=true; }
 document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal'||e.target.closest('.mx')) return closeModal();
@@ -986,7 +1018,7 @@ function a2Show(force){ if(document.querySelector('.a2hs')) return; const m=forc
   setTimeout(()=>a2Show(),4000); })();
 </script>
 <script>
-// ===== 전 업종(시험판): 분류 열 · 캐시백 칩 4개 · 마커(핀+상호·묶음·같은 건물) · 리스트/검색 3구역 · 크게 보기 =====
+// ===== 전 업종: 분류 열 · 캐시백 버튼 · 화폐(온누리) · 마커(핀+상호·묶음·같은 건물) · 리스트/검색 3구역 · 크게 보기 =====
 // 기존 주유소 코드(DATA, state, visible, renderList, render, openCard …) 위에 얹어요. 원본 template.html의 주유소 동작은 그대로.
 (function(){
 const ICONS={"gas-station":"<path d=\"M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-7l-3 -3\"/> <path d=\"M4 20v-14a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v14\"/> <path d=\"M3 20l12 0\"/> <path d=\"M18 7v1a1 1 0 0 0 1 1h1\"/> <path d=\"M4 11l10 0\"/>","tools-kitchen-2":"<path d=\"M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3\"/>","shopping-bag":"<path d=\"M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304\"/> <path d=\"M9 11v-5a3 3 0 0 1 6 0v5\"/>","shopping-cart":"<path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M17 17h-11v-14h-2\"/> <path d=\"M6 5l14 1l-1 7h-13\"/>","scissors":"<path d=\"M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M8.6 8.6l10.4 10.4\"/> <path d=\"M8.6 15.4l10.4 -10.4\"/>","school":"<path d=\"M22 9l-10 -4l-10 4l10 4l10 -4v6\"/> <path d=\"M6 10.6v5.4a6 3 0 0 0 12 0v-5.4\"/>","coffee":"<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\"/> <path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/> <path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/> <path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5\"/> <path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\"/>","home":"<path d=\"M5 12l-2 0l9 -9l9 9l-2 0\"/> <path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7\"/> <path d=\"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6\"/>","first-aid-kit":"<path d=\"M8 8v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2\"/> <path d=\"M4 10a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -8\"/> <path d=\"M10 14h4\"/> <path d=\"M12 12v4\"/>","barbell":"<path d=\"M2 12h1\"/> <path d=\"M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2\"/> <path d=\"M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1\"/> <path d=\"M9 12h6\"/> <path d=\"M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1\"/> <path d=\"M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2\"/> <path d=\"M22 12h-1\"/>","car":"<path d=\"M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5\"/>","paw":"<path d=\"M14.7 13.5c-1.1 -2 -1.441 -2.5 -2.7 -2.5c-1.259 0 -1.736 .755 -2.836 2.747c-.942 1.703 -2.846 1.845 -3.321 3.291c-.097 .265 -.145 .677 -.143 .962c0 1.176 .787 2 1.8 2c1.259 0 3 -1 4.5 -1s3.241 1 4.5 1c1.013 0 1.8 -.823 1.8 -2c0 -.285 -.049 -.697 -.146 -.962c-.475 -1.451 -2.512 -1.835 -3.454 -3.538\"/> <path d=\"M20.188 8.082a1.039 1.039 0 0 0 -.406 -.082h-.015c-.735 .012 -1.56 .75 -1.993 1.866c-.519 1.335 -.28 2.7 .538 3.052c.129 .055 .267 .082 .406 .082c.739 0 1.575 -.742 2.011 -1.866c.516 -1.335 .273 -2.7 -.54 -3.052l-.001 0\"/> <path d=\"M9.474 9c.055 0 .109 0 .163 -.011c.944 -.128 1.533 -1.346 1.32 -2.722c-.203 -1.297 -1.047 -2.267 -1.932 -2.267c-.055 0 -.109 0 -.163 .011c-.944 .128 -1.533 1.346 -1.32 2.722c.204 1.293 1.048 2.267 1.933 2.267\"/> <path d=\"M16.456 6.733c.214 -1.376 -.375 -2.594 -1.32 -2.722a1.164 1.164 0 0 0 -.162 -.011c-.885 0 -1.728 .97 -1.93 2.267c-.214 1.376 .375 2.594 1.32 2.722c.054 .007 .108 .011 .162 .011c.885 0 1.73 -.974 1.93 -2.267\"/> <path d=\"M5.69 12.918c.816 -.352 1.054 -1.719 .536 -3.052c-.436 -1.124 -1.271 -1.866 -2.009 -1.866c-.14 0 -.277 .027 -.407 .082c-.816 .352 -1.054 1.719 -.536 3.052c.436 1.124 1.271 1.866 2.009 1.866c.14 0 .277 -.027 .407 -.082\"/>","bed":"<path d=\"M5 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M22 17v-3h-20\"/> <path d=\"M2 8v9\"/> <path d=\"M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5\"/>","dots":"<path d=\"M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/> <path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/> <path d=\"M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","adjustments-horizontal":"<path d=\"M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M4 6l8 0\"/> <path d=\"M16 6l4 0\"/> <path d=\"M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M4 12l2 0\"/> <path d=\"M10 12l10 0\"/> <path d=\"M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M4 18l11 0\"/> <path d=\"M19 18l1 0\"/>","checks":"<path d=\"M7 12l5 5l10 -10\"/> <path d=\"M2 12l5 5m5 -5l5 -5\"/>","buildings":"<path d=\"M4 21v-15c0 -1 1 -2 2 -2h5c1 0 2 1 2 2v15\"/> <path d=\"M16 8h2c1 0 2 1 2 2v11\"/> <path d=\"M3 21h18\"/> <path d=\"M10 12v.01\"/> <path d=\"M10 16v.01\"/> <path d=\"M10 8v.01\"/> <path d=\"M7 12v.01\"/> <path d=\"M7 16v.01\"/> <path d=\"M7 8v.01\"/> <path d=\"M17 12v.01\"/> <path d=\"M17 16v.01\"/>","bowl-chopsticks":"<path d=\"M4 11h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1\"/> <path d=\"M19 7l-14 1\"/> <path d=\"M19 2l-14 3\"/>","pepper":"<path d=\"M13 11c0 2.21 -2.239 4 -5 4s-5 -1.79 -5 -4a8 8 0 1 0 16 0a3 3 0 0 0 -6 0\"/> <path d=\"M16 8c0 -2 2 -4 4 -4\"/>","meat":"<path d=\"M13.62 8.382l1.966 -1.967a2 2 0 1 1 3.414 -1.415a2 2 0 1 1 -1.413 3.414l-1.82 1.821\"/> <path d=\"M5.904 18.596c2.733 2.734 5.9 4 7.07 2.829c1.172 -1.172 -.094 -4.338 -2.828 -7.071c-2.733 -2.734 -5.9 -4 -7.07 -2.829c-1.172 1.172 .094 4.338 2.828 7.071\"/> <path d=\"M7.5 16l1 1\"/> <path d=\"M12.975 21.425c3.905 -3.906 4.855 -9.288 2.121 -12.021c-2.733 -2.734 -8.115 -1.784 -12.02 2.121\"/>","bowl":"<path d=\"M4 8h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1\"/>","fish":"<path d=\"M16.69 7.44a6.973 6.973 0 0 0 -1.69 4.56c0 1.747 .64 3.345 1.699 4.571\"/> <path d=\"M2 9.504c7.715 8.647 14.75 10.265 20 2.498c-5.25 -7.761 -12.285 -6.142 -20 2.504\"/> <path d=\"M18 11v.01\"/> <path d=\"M11.5 10.5c-.667 1 -.667 2 0 3\"/>","pizza":"<path d=\"M12 21.5c-3.04 0 -5.952 -.714 -8.5 -1.983l8.5 -16.517l8.5 16.517a19.09 19.09 0 0 1 -8.5 1.983\"/> <path d=\"M5.38 15.866a14.94 14.94 0 0 0 6.815 1.634a14.944 14.944 0 0 0 6.502 -1.479\"/> <path d=\"M13 11.01v-.01\"/> <path d=\"M11 14v-.01\"/>","burger":"<path d=\"M4 15h16a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4\"/> <path d=\"M12 4c3.783 0 6.953 2.133 7.786 5h-15.572c.833 -2.867 4.003 -5 7.786 -5\"/> <path d=\"M5 12h14\"/>","beer":"<path d=\"M9 21h6a1 1 0 0 0 1 -1v-3.625c0 -1.397 .29 -2.775 .845 -4.025l.31 -.7c.556 -1.25 .845 -2.253 .845 -3.65v-4a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1v4c0 1.397 .29 2.4 .845 3.65l.31 .7a9.931 9.931 0 0 1 .845 4.025v3.625a1 1 0 0 0 1 1\"/> <path d=\"M6 8h12\"/>","chef-hat":"<path d=\"M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 7.126h-12v-7.126a4 4 0 1 1 2.092 -7.723a4 4 0 0 1 3.908 -3.151\"/> <path d=\"M6.161 17.009l11.839 -.009\"/>","shirt":"<path d=\"M15 4l6 2v5h-3v8a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-8h-3v-5l6 -2a3 3 0 0 0 6 0\"/>","armchair":"<path d=\"M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2\"/> <path d=\"M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5\"/> <path d=\"M6 19v2\"/> <path d=\"M18 19v2\"/>","shoe":"<path d=\"M4 6h5.426a1 1 0 0 1 .863 .496l1.064 1.823a3 3 0 0 0 1.896 1.407l4.677 1.114a4 4 0 0 1 3.074 3.89v2.27a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1\"/> <path d=\"M14 13l1 -2\"/> <path d=\"M8 18v-1a4 4 0 0 0 -4 -4h-1\"/> <path d=\"M10 12l1.5 -3\"/>","device-mobile":"<path d=\"M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14\"/> <path d=\"M11 4h2\"/> <path d=\"M12 17v.01\"/>","flower":"<path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M12 2a3 3 0 0 1 3 3c0 .562 -.259 1.442 -.776 2.64l-.724 1.36l1.76 -1.893c.499 -.6 .922 -1 1.27 -1.205a2.968 2.968 0 0 1 4.07 1.099a3.011 3.011 0 0 1 -1.09 4.098c-.374 .217 -.99 .396 -1.846 .535l-2.664 .366l2.4 .326c1 .145 1.698 .337 2.11 .576a3.011 3.011 0 0 1 1.09 4.098a2.968 2.968 0 0 1 -4.07 1.098c-.348 -.202 -.771 -.604 -1.27 -1.205l-1.76 -1.893l.724 1.36c.516 1.199 .776 2.079 .776 2.64a3 3 0 0 1 -6 0c0 -.562 .259 -1.442 .776 -2.64l.724 -1.36l-1.76 1.893c-.499 .601 -.922 1 -1.27 1.205a2.968 2.968 0 0 1 -4.07 -1.098a3.011 3.011 0 0 1 1.09 -4.098c.374 -.218 .99 -.396 1.846 -.536l2.664 -.366l-2.4 -.325c-1 -.145 -1.698 -.337 -2.11 -.576a3.011 3.011 0 0 1 -1.09 -4.099a2.968 2.968 0 0 1 4.07 -1.099c.348 .203 .771 .604 1.27 1.205l1.76 1.894c-1 -2.292 -1.5 -3.625 -1.5 -4a3 3 0 0 1 3 -3\"/>","bike":"<path d=\"M2 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/> <path d=\"M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/> <path d=\"M12 19v-4l-3 -3l5 -4l2 3h3\"/> <path d=\"M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/>","eyeglass":"<path d=\"M8 4h-2l-3 10\"/> <path d=\"M16 4h2l3 10\"/> <path d=\"M10 16l4 0\"/> <path d=\"M21 16.5a3.5 3.5 0 0 1 -7 0v-2.5h7v2.5\"/> <path d=\"M10 16.5a3.5 3.5 0 0 1 -7 0v-2.5h7v2.5\"/>","horse-toy":"<path d=\"M3.5 17.5c5.667 4.667 11.333 4.667 17 0\"/> <path d=\"M19 18.5l-2 -8.5l1 -2l2 1l1.5 -1.5l-2.5 -4.5c-5.052 .218 -5.99 3.133 -7 6h-6a3 3 0 0 0 -3 3\"/> <path d=\"M5 18.5l2 -9.5\"/> <path d=\"M8 20l2 -5h4l2 5\"/>","gift":"<path d=\"M3 9a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -2\"/> <path d=\"M12 8l0 13\"/> <path d=\"M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7\"/> <path d=\"M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5\"/>","building-store":"<path d=\"M3 21l18 0\"/> <path d=\"M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4\"/> <path d=\"M5 21l0 -10.15\"/> <path d=\"M19 21l0 -10.15\"/> <path d=\"M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4\"/>","apple":"<path d=\"M4 11.319c0 3.102 .444 5.319 2.222 7.978c1.351 1.797 3.156 2.247 5.08 .988c.426 -.268 .97 -.268 1.397 0c1.923 1.26 3.728 .809 5.079 -.988c1.778 -2.66 2.222 -4.876 2.222 -7.977c0 -2.661 -1.99 -5.32 -4.444 -5.32c-1.267 0 -2.41 .693 -3.22 1.44a.5 .5 0 0 1 -.672 0c-.809 -.746 -1.953 -1.44 -3.22 -1.44c-2.454 0 -4.444 2.66 -4.444 5.319\"/> <path d=\"M7 12c0 -1.47 .454 -2.34 1.5 -3\"/> <path d=\"M12 7c0 -1.2 .867 -4 3 -4\"/>","leaf":"<path d=\"M5 21c.5 -4.5 2.5 -8 7 -10\"/> <path d=\"M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3l.014 0\"/>","bottle":"<path d=\"M10 5h4v-2a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1v2\"/> <path d=\"M14 3.5c0 1.626 .507 3.212 1.45 4.537l.05 .07a8.093 8.093 0 0 1 1.5 4.694v6.199a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-6.2c0 -1.682 .524 -3.322 1.5 -4.693l.05 -.07a7.823 7.823 0 0 0 1.45 -4.537\"/> <path d=\"M7 14.803a2.4 2.4 0 0 0 1 -.803a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 1 -.805\"/>","basket":"<path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/> <path d=\"M5.001 8h13.999a2 2 0 0 1 1.977 2.304l-1.255 7.152a3 3 0 0 1 -2.966 2.544h-9.512a3 3 0 0 1 -2.965 -2.544l-1.255 -7.152a2 2 0 0 1 1.977 -2.304\"/> <path d=\"M17 10l-2 -6\"/> <path d=\"M7 10l2 -6\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","perfume":"<path d=\"M10 6v3\"/> <path d=\"M14 6v3\"/> <path d=\"M5 11a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -8\"/> <path d=\"M10 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M9 3h6v3h-6l0 -3\"/>","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/> <path d=\"M13.5 6.5l4 4\"/>","palette":"<path d=\"M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25\"/> <path d=\"M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/> <path d=\"M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/> <path d=\"M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/>","karate":"<path d=\"M3 9l4.5 1l3 2.5\"/> <path d=\"M13 21v-8l3 -5.5\"/> <path d=\"M8 4.5l4 2l4 1l4 3.5l-2 3.5\"/> <path d=\"M15.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/>","language":"<path d=\"M9 6.371c0 4.418 -2.239 6.629 -5 6.629\"/> <path d=\"M4 6.371h7\"/> <path d=\"M5 9c0 2.144 2.252 3.908 6 4\"/> <path d=\"M12 20l4 -9l4 9\"/> <path d=\"M19.1 18h-6.2\"/> <path d=\"M6.694 3l.793 .582\"/>","baby-carriage":"<path d=\"M6 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M16 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/> <path d=\"M2 5h2.5l1.632 4.897a6 6 0 0 0 5.693 4.103h2.675a5.5 5.5 0 0 0 0 -11h-.5v6\"/> <path d=\"M6 9h14\"/> <path d=\"M9 17l1 -3\"/> <path d=\"M16 14l1 3\"/>","books":"<path d=\"M5 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14\"/> <path d=\"M9 5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -14\"/> <path d=\"M5 8h4\"/> <path d=\"M9 16h4\"/> <path d=\"M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041\"/> <path d=\"M14 9l4 -1\"/> <path d=\"M16 16l3.923 -.98\"/>","bread":"<path d=\"M18 4a3 3 0 0 1 2 5.235v8.765a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8.764a3 3 0 0 1 1.824 -5.231h12.176v-.005\"/>","ice-cream":"<path d=\"M12 21.5v-4.5\"/> <path d=\"M8 17h8v-10a4 4 0 1 0 -8 0v10\"/> <path d=\"M8 10.5l8 -3.5\"/> <path d=\"M8 14.5l8 -3.5\"/>","wash-machine":"<path d=\"M5 5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -14\"/> <path d=\"M8 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/> <path d=\"M8 6h.01\"/> <path d=\"M11 6h.01\"/> <path d=\"M14 6h2\"/> <path d=\"M8 14c1.333 -.667 2.667 -.667 4 0c1.333 .667 2.667 .667 4 0\"/>","tools":"<path d=\"M3 21h4l13 -13a1.5 1.5 0 0 0 -4 -4l-13 13v4\"/> <path d=\"M14.5 5.5l4 4\"/> <path d=\"M12 8l-5 -5l-4 4l5 5\"/> <path d=\"M7 8l-1.5 1.5\"/> <path d=\"M16 12l5 5l-4 4l-5 -5\"/> <path d=\"M16 17l-1.5 1.5\"/>","camera":"<path d=\"M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2\"/> <path d=\"M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/>","home-dollar":"<path d=\"M19 10l-7 -7l-9 9h2v7a2 2 0 0 0 2 2h6\"/> <path d=\"M9 21v-6a2 2 0 0 1 2 -2h2c.387 0 .748 .11 1.054 .3\"/> <path d=\"M21 15h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5\"/> <path d=\"M19 21v1m0 -8v1\"/>","rings":"<path d=\"M4 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M14 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M7 15v-11\"/> <path d=\"M17 15v-11\"/> <path d=\"M3 4h18\"/>","users":"<path d=\"M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/> <path d=\"M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\"/> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/> <path d=\"M21 21v-2a4 4 0 0 0 -3 -3.85\"/>","pill":"<path d=\"M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7\"/> <path d=\"M8.5 8.5l7 7\"/>","stethoscope":"<path d=\"M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1\"/> <path d=\"M8 15a6 6 0 1 0 12 0v-3\"/> <path d=\"M11 3v2\"/> <path d=\"M6 3v2\"/> <path d=\"M18 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/>","dental":"<path d=\"M12 5.5c-1.074 -.586 -2.583 -1.5 -4 -1.5c-2.1 0 -4 1.247 -4 5c0 4.899 1.056 8.41 2.671 10.537c.573 .756 1.97 .521 2.567 -.236c.398 -.505 .819 -1.439 1.262 -2.801c.292 -.771 .892 -1.504 1.5 -1.5c.602 0 1.21 .737 1.5 1.5c.443 1.362 .864 2.295 1.262 2.8c.597 .759 2 .993 2.567 .237c1.615 -2.127 2.671 -5.637 2.671 -10.537c0 -3.74 -1.908 -5 -4 -5c-1.423 0 -2.92 .911 -4 1.5\"/> <path d=\"M12 5.5l3 1.5\"/>","needle":"<path d=\"M3 21c-.667 -.667 3.262 -6.236 11.785 -16.709a3.5 3.5 0 1 1 5.078 4.791c-10.575 8.612 -16.196 12.585 -16.863 11.918\"/> <path d=\"M17.5 6.5l-1 1\"/>","heartbeat":"<path d=\"M19.5 13.572l-7.5 7.428l-2.896 -2.868m-6.117 -8.104a5 5 0 0 1 9.013 -3.022a5 5 0 1 1 7.5 6.572\"/> <path d=\"M3 13h2l2 3l2 -6l1 3h3\"/>","baby-bottle":"<path d=\"M5 10h14\"/> <path d=\"M12 2v2\"/> <path d=\"M12 4a5 5 0 0 1 5 5v11a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-11a5 5 0 0 1 5 -5\"/>","golf":"<path d=\"M12 18v-15l7 4l-7 4\"/> <path d=\"M9 17.67c-.62 .36 -1 .82 -1 1.33c0 1.1 1.8 2 4 2s4 -.9 4 -2c0 -.5 -.38 -.97 -1 -1.33\"/>","circle-number-8":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M12 12h-1a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-2a1 1 0 0 0 -1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1\"/>","microphone-2":"<path d=\"M15 12.9a5 5 0 1 0 -3.902 -3.9\"/> <path d=\"M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515\"/>","bath":"<path d=\"M4 12h16a1 1 0 0 1 1 1v3a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-3a1 1 0 0 1 1 -1\"/> <path d=\"M6 12v-7a2 2 0 0 1 2 -2h3v2.25\"/> <path d=\"M4 21l1 -1.5\"/> <path d=\"M20 21l-1 -1.5\"/>","movie":"<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/> <path d=\"M8 4l0 16\"/> <path d=\"M16 4l0 16\"/> <path d=\"M4 8l4 0\"/> <path d=\"M4 16l4 0\"/> <path d=\"M4 12l16 0\"/> <path d=\"M16 8l4 0\"/> <path d=\"M16 16l4 0\"/>","device-gamepad-2":"<path d=\"M12 5h3.5a5 5 0 0 1 0 10h-5.5l-4.015 4.227a2.3 2.3 0 0 1 -3.923 -2.035l1.634 -8.173a5 5 0 0 1 4.904 -4.019h3.4\"/> <path d=\"M14 15l4.07 4.284a2.3 2.3 0 0 0 3.925 -2.023l-1.6 -8.232\"/> <path d=\"M8 9v2\"/> <path d=\"M7 10h2\"/> <path d=\"M14 10h2\"/>","tool":"<path d=\"M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5\"/>","droplets":"<path d=\"M4.072 20.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798\"/> <path d=\"M16.072 20.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798\"/> <path d=\"M10.072 10.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798l.001 0\"/>","wheel":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M3 12h6\"/> <path d=\"M15 12h6\"/> <path d=\"M13.6 9.4l3.4 -4.8\"/> <path d=\"M10.4 14.6l-3.4 4.8\"/> <path d=\"M7 4.6l3.4 4.8\"/> <path d=\"M13.6 14.6l3.4 4.8\"/>","parking":"<path d=\"M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14\"/> <path d=\"M10 16v-8h2.667c.736 0 1.333 .895 1.333 2s-.597 2 -1.333 2h-2.667\"/>","charging-pile":"<path d=\"M18 7l-1 1\"/> <path d=\"M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-7l-3 -3\"/> <path d=\"M4 20v-14a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v14\"/> <path d=\"M9 11.5l-1.5 2.5h3l-1.5 2.5\"/> <path d=\"M3 20l12 0\"/> <path d=\"M4 8l10 0\"/>","motorbike":"<path d=\"M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M16 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/> <path d=\"M7.5 14h5l4 -4h-10.5m1.5 4l4 -4\"/> <path d=\"M13 6h2l1.5 3l2 4\"/>","dog":"<path d=\"M11 5h2\"/> <path d=\"M19 12c-.667 5.333 -2.333 8 -5 8h-4c-2.667 0 -4.333 -2.667 -5 -8\"/> <path d=\"M11 16c0 .667 .333 1 1 1s1 -.333 1 -1h-2\"/> <path d=\"M12 18v2\"/> <path d=\"M10 11v.01\"/> <path d=\"M14 11v.01\"/> <path d=\"M5 4l6 .97l-6.238 6.688a1.021 1.021 0 0 1 -1.41 .111a.953 .953 0 0 1 -.327 -.954l1.975 -6.815\"/> <path d=\"M19 4l-6 .97l6.238 6.688c.358 .408 .989 .458 1.41 .111a.953 .953 0 0 0 .327 -.954l-1.975 -6.815\"/>","vaccine":"<path d=\"M17 3l4 4\"/> <path d=\"M19 5l-4.5 4.5\"/> <path d=\"M11.5 6.5l6 6\"/> <path d=\"M16.5 11.5l-6.5 6.5h-4v-4l6.5 -6.5\"/> <path d=\"M7.5 12.5l1.5 1.5\"/> <path d=\"M10.5 9.5l1.5 1.5\"/> <path d=\"M3 21l3 -3\"/>","zoom":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/> <path d=\"M21 21l-6 -6\"/>","cake-roll":"<path d=\"M12 15c-4.97 0 -9 -2.462 -9 -5.5s4.03 -5.5 9 -5.5s9 2.462 9 5.5s-4.03 5.5 -9 5.5\" />\n  <path d=\"M12 6.97c3 0 4 1.036 4 1.979c0 2.805 -8 2.969 -8 -.99c0 -2.11 1.5 -3.959 4 -3.959\" />\n  <path d=\"M21 9.333v5.334c0 2.945 -4.03 5.333 -9 5.333c-4.97 0 -9 -2.388 -9 -5.333v-5.334\" />"};
@@ -1055,7 +1087,7 @@ const getG=(i,n)=>{ const c=new AbortController(), tm=setTimeout(()=>c.abort(),9
   return fetch(`odt/g${i}.json?v=${META.base}-${META.rev||1}`,{signal:c.signal}).then(r=>{ if(!r.ok) throw new Error('g'); return r.json(); }).finally(()=>clearTimeout(tm))
     .catch(x=>{ if(n>=2) throw x; return new Promise(ok=>setTimeout(ok,n?3000:1000)).then(()=>getG(i,n+1)); }); };
 function pump(){ while(LD.on<4&&LQ.length){ const j=LQ.shift(), i=j.i; LD.on++;
-  getG(i,0).then(rows=>{ const cb=!!META.cb; ROWS[i]=rows.map((r,k)=>({n:r[0],a:r[1],x:r[2],y:r[3],c:cb?CBC[r[4]]||'prep':'prep',s:r.slice(cb?5:4),g:i,k,o:i*100000+k,lq:nq(r[0]+' '+r[1])})); dropGuests(); ROWS[i].forEach(applyRepRow); VER++; FAIL.delete(i); })
+  getG(i,0).then(rows=>{ const cb=!!META.cb; ROWS[i]=rows.map((r,k)=>({n:r[0],a:r[1],x:r[2],y:r[3],c:cb?CBC[r[4]]||'prep':'prep',s:r.slice(cb?5:4),g:i,k,o:i*100000+k,lq:nq(r[0]+' '+r[1])})); dropGuests(); ROWS[i].forEach(r=>{ applyRepRow(r); curMark(r); }); VER++; FAIL.delete(i); })
     .catch(()=>{ delete LOADING[i]; FAIL.add(i); })
     .then(()=>{ LD.on--; LD.done++; pump(); ldShow(); if(loading()) soon(); j.ok(); }); } }
 function ensure(gs){ if(!META) return Promise.resolve();
@@ -1064,9 +1096,10 @@ function ensure(gs){ if(!META) return Promise.resolve();
     if(!loading()){ LD.total=0; LD.done=0; LD.at=LD.draw=Date.now(); setTimeout(ldShow,720); } LD.total++; FAIL.delete(i);
     return LOADING[i]=new Promise(ok=>LQ.push({i,ok})); });
   pump(); return Promise.all(ps); }
-const loading=()=>LD.meta||LD.on>0||LQ.length>0;
+const loading=()=>LD.meta||LD.on>0||LQ.length>0, curWait=()=>curOn().some(c=>c.wait), curErr=()=>curOn().filter(c=>c.err);
 // 고른 업종 중 아직 못 받은 것이 있나(목록의 곳 수가 아직 다가 아님)
-const partial=()=>(LD.meta&&(U.every||U.sel.some(g=>g!==GAS)))||(!!META&&loading()&&wantG().some(g=>{ const i=gIdx(g); return i>=0&&!ROWS[i]&&!FAIL.has(i); }));
+const partGrp=()=>(LD.meta&&(U.every||U.sel.some(g=>g!==GAS)))||(!!META&&loading()&&wantG().some(g=>{ const i=gIdx(g); return i>=0&&!ROWS[i]&&!FAIL.has(i); }));
+const partial=()=>curWait()||partGrp();
 // 받은 만큼 먼저 그림: 0.7초에 한 번(그리는 데 오래 걸리는 폰은 더 드물게). 묶음 목록을 펼쳐 두었거나 지도를 끄는 중이면 끝난 뒤에
 let sT=null;
 function soon(end){ clearTimeout(sT); sT=setTimeout(function go(){ if(openSt||dragging){ sT=setTimeout(go,400); return; } sT=null; const t=Date.now(); if(end) refresh(); else render(); LD.draw=Date.now(); LD.gap=Math.max(700,(LD.draw-t)*5); ldPlace(); },end?0:Math.max(0,(LD.gap||700)-(Date.now()-LD.draw))); }
@@ -1074,16 +1107,39 @@ const ldp=document.createElement('div'); ldp.className='ldp'; ldp.hidden=true; l
 ldp.addEventListener('click',ev=>{ if(ev.target.closest('button')) ldRetry(); });
 const ldSet=h=>{ if(ldp._h!==h){ ldp._h=h; ldp.innerHTML=h; } ldp.hidden=false; ldPlace(); };
 function ldShow(){ const need=partial()||(!!state.q&&loading());   // 지금 고른 업종을 다 받았으면 나머지는 조용히 받음
-  if(need){ if(Date.now()-LD.at>=700) ldSet(`<i></i><span>불러오는 중${LD.total>1?` ${LD.done}/${LD.total}`:'…'}</span>`); return; }
+  if(need){ if(Date.now()-LD.at>=700) ldSet(`<i></i><span>불러오는 중${LD.total>1&&LD.done<LD.total?` ${LD.done}/${LD.total}`:'…'}</span>`); return; }
+  const ce=curErr(); if(ce.length) return ldSet(`<span>${ce[0].n} 정보를 못 불러왔어요</span><button>다시 시도</button>`);
   const bad=!META?LD.err&&(U.every||!!state.q||U.sel.some(g=>g!==GAS)):[...FAIL].some(i=>!!state.q||wantG().includes(META.groups[i])); if(!bad) ldp.hidden=true; else ldSet(`<span>${META?'일부 가게를':'가게를'} 못 불러왔어요</span><button>다시 시도</button>`); }
 // 왼쪽 분류 열과 오른쪽 버튼 사이 가운데에 놓음(좁은 폰·크게 보기에서 겹치지 않게)
 function ldPlace(){ if(ldp.hidden) return; const mw=document.querySelector('.mapwrap').getBoundingClientRect(), R=document.querySelector('.ctrls').getBoundingClientRect(), y=ldp.getBoundingClientRect();
   const L=Math.max(mw.left,...[...document.querySelectorAll('.cats:not([hidden]) .ccol:not([hidden])')].map(c=>c.getBoundingClientRect()).filter(c=>c.width&&c.bottom>y.top).map(c=>c.right));
   ldp.style.left=((L+R.left)/2-mw.left)+'px'; ldp.style.maxWidth=(R.left-L-12)+'px'; }
-function ldRetry(){ if(loading()) return; if(!META) return loadMeta(); const gs=[...FAIL].map(i=>META.groups[i]); FAIL.clear(); ensure(gs).then(()=>soon(true)); ldShow(); }
-addEventListener('online',()=>{ if((!META&&LD.err)||FAIL.size) ldRetry(); });
-// 캐시백 상태(2026-11-18 시 자료부터 g파일 5번째 칸): 1 제공·0 미제공·-1 파악 중. 칩(제공·미제공·확인 필요·파악 중)으로 거름
-const CBC={1:'ok',0:'no','-1':'prep'}, stOn=r=>!!state[r.c];
+function ldRetry(){ CURS.filter(c=>c.err).forEach(curLoad); ldShow(); if(loading()) return; if(!META) return loadMeta(); if(!FAIL.size) return; const gs=[...FAIL].map(i=>META.groups[i]); FAIL.clear(); ensure(gs).then(()=>soon(true)); ldShow(); }
+addEventListener('online',()=>{ if((!META&&LD.err)||FAIL.size||CURS.some(c=>c.err)) ldRetry(); });
+// ---- 화폐(2027-01-01): 지역이 아니라 화폐가 기본 단위 ----
+// 지역화폐(지금은 온통대전 하나)는 가게 자료(g파일)에 캐시백 여부까지 들어 있어 구분선 위 버튼으로 봄. 여기 적는 것은 구분선 아래, 전국 어디서나 쓰는 화폐.
+// 새 화폐: 이 목록에 한 줄 + cur/<id>.json(pipeline/cur_onnuri.py처럼 만듦) + allcat.css의 색(.cu-<id>). r.cu = 그 가게에서 쓸 수 있는 화폐(비트)
+const CURS=[{id:'onnuri',n:'온누리',col:'#FC5602'}];
+CURS.forEach((c,i)=>{ c.bit=1<<i; c.k='cu-'+c.id; c.set=null; c.wait=false; c.err=false; c.date=''; });
+let CM=0;   // 켜진 화폐(비트)
+DATA.forEach(p=>{ p.cu=0; });
+const curSync=()=>{ CM=CURS.reduce((m,c)=>m|(state[c.k]?c.bit:0),0); }, curOn=()=>CURS.filter(c=>CM&c.bit);
+// '이름|주소'를 36비트 번호로(pipeline/cur_onnuri.py cur_key와 같은 계산)
+const curKey=s=>{ let a=0xdeadbeef|0, b=0x41c6ce57|0; for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); }
+  const x=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909), y=Math.imul(b^(b>>>16),2246822507)^Math.imul(x^(x>>>13),3266489909); return (y&15)*4294967296+(x>>>0); };
+const curMark=r=>{ let m=0, k=-1; for(const c of CURS) if(c.set){ if(k<0) k=curKey(r.n+'|'+r.a); if(c.set.has(k)) m|=c.bit; } r.cu=m; };
+function curDec(h){ const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', T={}, S=new Set(); for(let i=0;i<64;i++) T[A[i]]=i; for(let i=0;i<h.length;i+=6){ let v=0; for(let j=0;j<6;j++) v=v*64+T[h[i+j]]; S.add(v); } return S; }
+// 못 받으면 1초·3초 뒤 다시, 그래도 안 되면 err. 버튼이 꺼져 있으면 조용히(목록의 표시만 빠짐), 켜져 있으면 ldShow가 알림
+function curLoad(c){ c.wait=true; c.err=false; const get=n=>fetch(`cur/${c.id}.json`,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error('cur'); return r.json(); }).catch(x=>{ if(n>=2) throw x; return new Promise(ok=>setTimeout(ok,n?3000:1000)).then(()=>get(n+1)); });
+  return get(0).then(j=>{ c.set=curDec(j.h); c.date=j.date||''; for(const i in ROWS) ROWS[i].forEach(curMark); DATA.forEach(curMark); markers.forEach((m,i)=>m.setImage(imgFor(i))); }).catch(()=>{ c.err=true; }).then(()=>{ c.wait=false; soon(); ldShow(); }); }
+// 캐시백 상태(2026-11-18 시 자료부터 g파일 5번째 칸): 1 제공·0 미제공·-1 파악 중. '확인 필요'는 미제공 버튼에 들어감
+// 온누리를 켜면 온누리 가게만 남기고 그 안에서 캐시백 버튼을 함께 적용. 캐시백 버튼이 둘 다 꺼져 있으면 온누리 가게 전부
+const CBC={1:'ok',0:'no','-1':'prep'}, cashOn=shows, stOn=r=>CM?!!(r.cu&CM)&&(cashOn(r)||(!state.ok&&!state.no)):cashOn(r);
+imgKey=p=>p.c+(CM&p.cu?curOn().find(c=>c.bit&p.cu).k:'');
+let anySt=false; shows=r=>anySt||stOn(r);   // anySt: 검색에서는 버튼으로 거르지 않음
+curDates=()=>CURS.filter(c=>c.date).map(c=>` · ${c.n} ${c.date}`).join('');
+const TAG='font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px', curBadge=(r,st)=>CURS.map(c=>r.cu&c.bit?`<span class="badge b-cu ${c.k}"${st?` style="${st}"`:''}>${c.n}</span>`:'').join('');
+curTags=r=>curBadge(r,TAG+';margin-left:5px');
 // o = 원래 차례(대분류 번호→줄 번호), lq = 검색용 '상호주소'(소문자·띄어쓰기 뺌·표기 맞춤 nq, 매번 만들지 않게 미리)
 // 업종 낱말로도 찾기(2026-12-23): 검색 낱말이 아래 말과 '똑같으면' 그 분류 가게도 나옴(편의점 → GS25·CU 등). 여러 종류가 섞인 분류(정육·수산·청과 등)는 엉뚱한 가게가 섞여서 안 넣고 이름으로만 찾음
 const WORDS={'한식':'한식 한식당 한식집','중식':'중식 중식당 중국집 중국음식','일식':'일식 일식당 일식집','양식':'양식 양식집','분식':'분식 분식집','치킨':'치킨 치킨집 통닭','패스트푸드':'패스트푸드','술집':'술집 호프 호프집 주점 맥주집','뷔페·연회':'뷔페 부페',
@@ -1132,9 +1188,9 @@ function topK(arr,n,f1,f2){ const N=arr.length; n=Math.min(n,N); if(n<=0) return
   return H.sort((i,j)=>lt(i,j)?-1:1).map(i=>arr[i]); }
 const iconOf=(r,S)=>{ if(r.gas!=null) return 'gas-station'; const id=(S&&r.s.find(x=>S.has(x)))??r.s[0]; return SICON[subName(id)]||'dots'; };
 // 주유소를 다른 업종과 같이 고르면: 주유소도 같은 묶음에 넣음(혼자 남으면 핀+상호+가격). 주유만이면 기존 가격 말풍선 방식
-const mixed=()=>gasOn()&&(activeSubs().size>0||(!META&&partial()));
-const gasRows=()=>DATA.map((p,i)=>visible(p)?{n:p.n,a:p.a.replace(/^대전(광역시)?\s*/,''),x:p.x,y:p.y,s:[],gas:i,c:p.c}:null).filter(Boolean);
-const stCls=r=>'st-'+(r.c||'prep');
+const mixed=()=>gasOn()&&(activeSubs().size>0||(!META&&partGrp()));
+const gasRows=()=>DATA.map((p,i)=>visible(p)?{n:p.n,a:p.a.replace(/^대전(광역시)?\s*/,''),x:p.x,y:p.y,s:[],gas:i,c:p.c,cu:p.cu}:null).filter(Boolean);
+const curCls=m=>CM&m?' cur '+curOn().find(c=>c.bit&m).k:'', stCls=r=>'st-'+(r.c||'prep')+curCls(r.cu);   // 화폐 테두리는 그 화폐를 켰을 때만
 const bldSt=rows=>{ const s=new Set(rows.map(r=>r.c||'prep')); return s.size===1?[...s][0]:s.has('ok')?'ok':s.has('check')?'check':s.has('prep')?'prep':'no'; };   // 같은 건물: 모두 같으면 그 색, 섞이면 제공 있는 쪽
 const gasSub=r=>{ const v=!noFuel()&&priceOf(DATA[r.gas]); return v?`${FUEL[state.fuel]} ${won(v.v)}원`:'주유·충전'; };
 const subOf=(r,S)=>r.gas!=null?gasSub(r):subName(r.s.find(x=>S.has(x))??r.s[0]);
@@ -1202,13 +1258,33 @@ if(!PREF_KEYS.includes('prep')) PREF_KEYS.push('prep');
 { const c=document.createElement('span'); c.className='chip'+(state.prep?' on':''); c.dataset.f='prep'; c.innerHTML='<span class="dot prep"></span>파악 중'; c.hidden=true; c.id='prepChip';
   document.querySelector('.status').appendChild(c);
   c.addEventListener('click',()=>{ state.prep=!state.prep; c.classList.toggle('on',state.prep); savePref(); closeCard(); refresh(); }); }
+// ---- 구분선 아래: 전국 공통 화폐 버튼(기억함) ----
+{ const sp=LSG('pref')||{}, box=document.querySelector('.status'), hr=document.createElement('i'); hr.className='csep'; box.appendChild(hr);
+  CURS.forEach(c=>{ PREF_KEYS.push(c.k); state[c.k]=sp[c.k]===true; const b=document.createElement('span'); b.className='chip '+c.k+(state[c.k]?' on':''); b.dataset.f=c.k; b.innerHTML=`<span class="dot"></span>${c.n}`; box.appendChild(b);
+    b.addEventListener('click',()=>{ state[c.k]=!state[c.k]; curSync(); b.classList.toggle('on',state[c.k]); savePref(); closeCard(); if(c.err&&state[c.k]) curLoad(c); markers.forEach((m,i)=>m.setImage(imgFor(i))); refresh(); }); });
+  curSync(); }
+// ---- 한도·혜택(2027-01-01): i 안내창 설명 아래 한 줄 → 누르면 창. 위치는 사용자 결정 ----
+// 숫자와 공식 발표 링크는 cur/benefit.json(원본 site/cur/benefit.json)에만 있음 → 바뀌면 그 파일만 고쳐 올리면 됨. 화면에는 지금 지역(AREA)의 지역화폐 + area가 없는 전국 화폐만 나옴
+const AREA='대전';   // 두 번째 지역을 넣을 때 고른 지역으로 바꿈
+let bnP=null;
+const bnGet=()=>bnP||(bnP=fetch('cur/benefit.json',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error('bn'); return r.json(); }).then(j=>{ j.list=j.list.filter(c=>!c.area||c.area===AREA); return j; }).catch(()=>{ bnP=null; return null; }));
+const bnRow=document.createElement('button'); bnRow.className='bnrow'; bnRow.innerHTML='<i>%</i><b>한도·혜택</b><span></span>'; document.getElementById('mdesc').after(bnRow); bnRow.addEventListener('click',()=>bnOpen());
+const bnFill=()=>bnGet().then(j=>{ if(j) bnRow.lastChild.innerHTML=j.list.map(c=>`<span class="bn-${e(c.id)}">${e(c.n)} <em>${e(c.rate)}</em></span>`).join(' · ')+' ›'; });
+setTimeout(bnFill,2500); document.getElementById('infoBtn').addEventListener('click',bnFill);
+async function bnOpen(){ const d=document.createElement('div'); d.className='dlg bn'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','한도·혜택');
+  const body=j=>!j?'<div class="empty">불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.</div>':j.list.map(c=>`<section class="bnc bn-${e(c.id)}"><div class="bnt"><b>${e(c.n)}</b>${c.sub?`<small>${e(c.sub)}</small>`:''}<span>${e(c.what)}</span><em>${e(c.rate)}</em></div><dl>${[...c.rows,c.limit].map((r,i)=>`<div${i===c.rows.length?' class="lim"':''}><dt>${e(r[0])}</dt><dd>${e(r[1])}</dd></div>`).join('')}</dl>${c.note?`<p>${e(c.note)}</p>`:''}<a href="${e(c.link.u)}" target="_blank" rel="noopener">${e(c.link.t)} ↗</a></section>`).join('')
+    +`<p class="bnf">${(([y,m,x])=>`${+m}월 ${+x}일`)(j.checked.split('-'))}에 확인했어요. 예산에 따라 바뀔 수 있으니 쓰기 전에 앱에서 확인해 주세요.</p>`;
+  const show=h=>{ d.innerHTML=`<div><div class="bnh"><b>한도·혜택</b><button class="mx" aria-label="닫기">×</button></div><div class="bnb">${h}</div></div>`; };
+  show('<div class="empty">불러오는 중…</div>'); d.addEventListener('click',ev=>{ if(ev.target===d||ev.target.closest('.mx')) d.remove(); }); document.body.appendChild(d); show(body(await bnGet())); }
+addEventListener('keydown',ev=>{ const d=document.querySelector('.dlg.bn'); if(d&&ev.key==='Escape') d.remove(); });
 
 // ---- 주유소: 고른 경우에만, 핀은 캐시백 색 동그라미+주유기 ----
 let anyFuel=false;   // 검색에서 주유·충전을 안 골랐을 때: 유종 상관없이 이름으로 찾기
 const _sells=sells; sells=function(p){ return anyFuel||U.every?true:_sells(p); };   // '전체'면 유종과 상관없이 모든 주유소·충전소(유종은 가격 표시에만)   // '전체'+유종 미선택: 모든 주유소·충전소
-const visGas=visible; visible=function(p){ return gasOn()&&visGas(p); };
-function gasPin(c,big){ const col={ok:'#0f9d8a',no:'#8a939e',check:'#d98a00'}[c], z=big?34:28, r=z/2-1.5, s=(big?.78:.64), o=(z-24*s)/2;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${z}" height="${z}" viewBox="0 0 ${z} ${z}"><circle cx="${z/2}" cy="${z/2}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/><g transform="translate(${o} ${o}) scale(${s})" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${ICONS['gas-station']}</g></svg>`;
+const visGas=visible; visible=function(p){ return gasOn()&&visGas(p); };   // visGas 안의 shows()가 캐시백·온누리 버튼을 봄
+// ring = 켜진 화폐의 테두리 색(주유·충전만 볼 때의 핀. 다른 업종과 같이 볼 때는 allcat.css .mp.cur)
+function gasPin(c,big,ring){ const col={ok:'#0f9d8a',no:'#8a939e',check:'#7A5AE0'}[c], z=big?34:28, r=z/2-(ring?4:1.5), s=(big?.78:.64)*(ring?.88:1), o=(z-24*s)/2;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${z}" height="${z}" viewBox="0 0 ${z} ${z}"><circle cx="${z/2}" cy="${z/2}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/>${ring?`<circle cx="${z/2}" cy="${z/2}" r="${z/2-1.5}" fill="none" stroke="${ring}" stroke-width="2.5"/>`:''}<g transform="translate(${o} ${o}) scale(${s})" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${ICONS['gas-station']}</g></svg>`;
   return new K.MarkerImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg), new K.Size(z,z), {offset:new K.Point(z/2,z/2)}); }
 
 // ---- 화면 크기 버튼(내 위치 바로 위, 지도 바꾸기 아래) ----
@@ -1258,11 +1334,14 @@ function fitStack(st,sc,left){ const mw=document.querySelector('.mapwrap').getBo
   let p=put(r.left); if(!p.ok){ const q=put(x0-left-w); if(q.ok){ p=q; st.classList.add('lft'); } else { p=put(Math.max(L,Math.min(r.left,R-w))); if(p.hit.length) p=put(Math.max(L,Math.min(...p.hit.map(u=>u.left))-6-w)); } }
   if(p.h<r.height) sc.style.maxHeight=Math.max(60,sc.offsetHeight-(r.height-p.h))+'px';
   st.style.left=(left+p.x-r.left)+'px'; st.style.top=(st.offsetTop+p.y-y0)+'px'; }
-// 묶음 자리를 기준으로 확대한 뒤, 보이는 지도(목록 창 위쪽) 가운데로 옮김(2026-12-31)
-// 확대 애니메이션 중에 panTo를 부르면 카카오가 무시해서, 지도 전체의 가운데(폰에서는 목록 창에 덮인 곳) 기준으로 확대되고 묶음은 화면 밖으로 나갔음 → 확대가 끝난 뒤(idle) 옮길 것
-function zoomInto(ll,by){ const lv=Math.max(1,map.getLevel()-by); userTouched=true; if(lv===map.getLevel()){ centerOn(ll,0,true); return; }
-  let done=false; const go=()=>{ if(done) return; done=true; if(K.event.removeListener) K.event.removeListener(map,'idle',go); if(!dragging&&map.getLevel()===lv) centerOn(ll,0,true); };
-  K.event.addListener(map,'idle',go); setTimeout(go,1200); map.setLevel(lv,{animate:true,anchor:ll}); }
+// 묶음이 보이는 지도(목록 창 위쪽) 가운데에 오도록 한 번에 확대(2027-01-01. 전에는 확대한 뒤 가운데로 한 번 더 옮겨 두 번 움직였음)
+// 기준점 a는 확대해도 그 자리에 있음 → 묶음의 지금 화면 자리 p가 가운데 t로 가려면 a+(p-a)*s=t, 곧 a=(p*s-t)/(s-1) (s=확대 배율). a는 화면 밖이어도 됨
+// 확대 애니메이션 중에 panTo를 부르면 카카오가 무시함(2026-12-31) → 혹시 어긋났으면 끝난 뒤(idle)에만 centerOn으로 바로잡음
+function zoomInto(ll,by){ const lv0=map.getLevel(), lv=Math.max(1,lv0-by); userTouched=true; if(lv===lv0){ centerOn(ll,0,true); return; }
+  const A=area(), t={x:A.W/2,y:(A.top+A.bot)/2}, s=Math.pow(2,lv0-lv), pj=map.getProjection(), p=pj.containerPointFromCoords(ll), an=pj.coordsFromContainerPoint(new K.Point((p.x*s-t.x)/(s-1),(p.y*s-t.y)/(s-1)));
+  let done=false; const go=()=>{ if(done) return; done=true; if(K.event.removeListener) K.event.removeListener(map,'idle',go); if(dragging||map.getLevel()!==lv) return;
+    const q=map.getProjection().containerPointFromCoords(ll); if(Math.hypot(q.x-t.x,q.y-t.y)>24) centerOn(ll,0,true); };
+  K.event.addListener(map,'idle',go); setTimeout(go,1200); map.setLevel(lv,{animate:true,anchor:an}); }
 function openStack(el,items,zoomTo,left){ closeStack(); const S=activeSubs(), [cy,cx]=viewCtr();
   if(map.getLevel()<=1) zoomTo=null;   // 이미 최대 확대: 더 확대할 수 없으니 '지도 확대해서 보기'·'외 N곳 · 지도를 확대해 보세요' 없이 전부 보여 줌(2026-12-31)
   // 켜진 칩(제공 먼저) → 가까운 순. 멀리 볼 때 숫자 원 하나에 수만 곳이 들 수 있어 앞쪽 100곳만 목록으로(전부 그리면 폰이 몇 초 멈춤, 2026-11-19). 같은 건물(네모)은 확대해도 그대로라 전부
@@ -1370,7 +1449,7 @@ function drawOdt(){
       put(pos,d,5,true); return; }
     const r0=m.rows[0];
     if(m.type==='one'){ put(r0,pinEl(r0,m.lab,m.name,m.sub),3,true); return; }
-    d.className='mp st-'+bldSt(m.rows)+' bld'; d.innerHTML=pinHTML('buildings','',m.rows.length,m.lab,m.name,m.sub);
+    d.className='mp st-'+bldSt(m.rows)+' bld'+curCls(m.rows.reduce((v,r)=>v|r.cu,0)); d.innerHTML=pinHTML('buildings','',m.rows.length,m.lab,m.name,m.sub);
     d.querySelector('.pc').addEventListener('click',ev=>{ ev.stopPropagation(); if(openSt&&openSt.el===d) return closeStack(); collapse(); openStack(d,m.rows,null,20); });
     put(pos,d,6,true); });
 }
@@ -1411,7 +1490,7 @@ function openRow(r,pan){ holdRef(); collapse(); closeStack(); closeCard(); const
   const cbb={ok:['b-ok','캐시백 제공'],no:['b-no','캐시백 미제공'],check:['b-chk','확인 필요'],prep:['b-prep','캐시백 여부 파악 중']}[r.c]||['b-prep','캐시백 여부 파악 중'];
   const b0=r.c0||r.c;
   const voteH=FORM?`<div class="vote"><div class="q">${b0==='no'?'캐시백이 됐나요?':'정보가 틀렸나요?'}</div><div class="vb">${b0==='no'?`<button data-v="${POS}">캐시백 됐어요</button>`:`<button data-v="캐시백 안 됐어요">캐시백 안 됐어요</button>`}<button data-v="문을 닫았어요">문을 닫았어요</button></div>${OPS?`<button class="ops" data-v="${OPS_VAL}">운영자: 자료대로</button>`:''}<div class="msg" id="votemsg"></div></div>`:'';
-  el.innerHTML=`<div class="card"><button class="x">×</button><span class="badge ${cbb[0]}" style="font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px">${cbb[1]}</span><h3>${e(r.n)}</h3><div class="cg">${catLine(r)}</div><div class="row">대전 ${e(addrTxt(r.a))}</div>${r.rep?`<div class="why">${e(r.rep)}</div>`:''}<div class="links"><a href="${L.place}"${L.placeApp?` data-app="${L.placeApp}"`:''} target="_blank" rel="noopener">${L.name}</a><a class="primary" href="${L.nav}"${L.app?` data-app="${L.app}"`:''} target="_blank" rel="noopener">길찾기</a></div>${voteH}</div>`;
+  el.innerHTML=`<div class="card"><button class="x">×</button><span class="badge ${cbb[0]}" style="font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px">${cbb[1]}</span>${curTags(r)}<h3>${e(r.n)}</h3><div class="cg">${catLine(r)}</div><div class="row">대전 ${e(addrTxt(r.a))}</div>${r.rep?`<div class="why">${e(r.rep)}</div>`:''}<div class="links"><a href="${L.place}"${L.placeApp?` data-app="${L.placeApp}"`:''} target="_blank" rel="noopener">${L.name}</a><a class="primary" href="${L.nav}"${L.app?` data-app="${L.app}"`:''} target="_blank" rel="noopener">길찾기</a></div>${voteH}</div>`;
   el.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',ev=>{ ev.stopPropagation(); odtVote(r,b.dataset.v,b.classList.contains('ops')); }));
   openSrc=nextSrc||(pan?'목록':'지도'); nextSrc=''; openAt=Date.now();
   el.querySelector('.x').addEventListener('click',ev=>{ ev.stopPropagation(); closeCard(); });
@@ -1426,10 +1505,10 @@ closeCard=function(){ const had=!!overlay||!!cardOv; hideCard(); if(had&&preCard
 // ---- 리스트·검색 ----
 let LIMIT=60, sortGas=LSG('gsort')||'price';
 const distTxt=(r,cy,cx)=>{ const m=Math.sqrt(dist2(r,cy,cx))*111000; return m<1000?Math.round(m/10)*10+'m':(m/1000).toFixed(1)+'km'; };
-const itemRow=(r,cy,cx)=>`<div class="item i3" data-r="${r.g}:${r.k}">${r.c==='ok'||r.c==='no'||r.c==='check'?`<span class="badge ${BADGE[r.c]}">${SHORT[r.c]}</span>`:'<span class="badge b-prep">파악 중</span>'}<div class="nm">${e(r.n)}</div><div class="cg">${catLine(r)}</div><div class="ad">${e(addrTxt(r.a).replace(/^(\S+구)\s*/,'$1 · '))}</div><div class="ds">${distTxt(r,cy,cx)}</div></div>`;
-const gasRow=(i,cy,cx)=>{ const p=DATA[i], pr=priceOf(p); return `<div class="item i3${i===selI?' sel':''}" data-i="${i}"><span class="badge ${BADGE[p.c]}">${SHORT[p.c]}</span><div class="nm">${esc(p.n)}</div><div class="cg">주유·충전<s>›</s>${p.t==='충전소'?'충전소':'주유소'}</div><div class="ad">${esc(p.g)} · ${esc(addrTxt(p.a.replace(/^대전(광역시)?\s*\S+구\s*/,'')))}</div><div class="pr2">${noFuel()?(()=>{ const q=p.o&&PR[p.o]&&PR[p.o].p, v=q&&(q.B027||q.D047||q.K015), k=q&&(q.B027?'휘발유':q.D047?'경유':'LPG'); return v?`<small>${k} </small><b>${won(v)}</b><small>원</small>`:''; })():pr?`<b>${won(pr.v)}</b><small>원</small>`:`<small>${U.every&&U.fuel&&!_sells(p)?FUELS.find(f=>f[0]===U.fuel)[1]+' 안 팔아요':'가격 없음'}</small>`}<i>${distTxt(p,cy,cx)}</i></div></div>`; };
-// 정렬 순위: 켜진 칩 먼저(그 안에선 제공→확인 필요·파악 중→미제공), 꺼진 칩(검색 때만 나옴)은 뒤로. 다음은 가까운 순
-const GRANK={ok:0,check:1,prep:1,no:2}, rk=r=>{ const c=r.c||'prep'; return (state[c]?0:3)+GRANK[c]; }, rankOf=it=>rk(it.gas!=null?it.p:(it.r||it));
+const itemRow=(r,cy,cx)=>`<div class="item i3" data-r="${r.g}:${r.k}"><span class="bcol">${r.c==='ok'||r.c==='no'||r.c==='check'?`<span class="badge ${BADGE[r.c]}">${SHORT[r.c]}</span>`:'<span class="badge b-prep">파악 중</span>'}${curBadge(r)}</span><div class="nm">${e(r.n)}</div><div class="cg">${catLine(r)}</div><div class="ad">${e(addrTxt(r.a).replace(/^(\S+구)\s*/,'$1 · '))}</div><div class="ds">${distTxt(r,cy,cx)}</div></div>`;
+const gasRow=(i,cy,cx)=>{ const p=DATA[i], pr=priceOf(p); return `<div class="item i3${i===selI?' sel':''}" data-i="${i}"><span class="bcol"><span class="badge ${BADGE[p.c]}">${SHORT[p.c]}</span>${curBadge(p)}</span><div class="nm">${esc(p.n)}</div><div class="cg">주유·충전<s>›</s>${p.t==='충전소'?'충전소':'주유소'}</div><div class="ad">${esc(p.g)} · ${esc(addrTxt(p.a.replace(/^대전(광역시)?\s*\S+구\s*/,'')))}</div><div class="pr2">${noFuel()?(()=>{ const q=p.o&&PR[p.o]&&PR[p.o].p, v=q&&(q.B027||q.D047||q.K015), k=q&&(q.B027?'휘발유':q.D047?'경유':'LPG'); return v?`<small>${k} </small><b>${won(v)}</b><small>원</small>`:''; })():pr?`<b>${won(pr.v)}</b><small>원</small>`:`<small>${U.every&&U.fuel&&!_sells(p)?FUELS.find(f=>f[0]===U.fuel)[1]+' 안 팔아요':'가격 없음'}</small>`}<i>${distTxt(p,cy,cx)}</i></div></div>`; };
+// 정렬 순위: 켜진 버튼에 맞는 곳 먼저(그 안에선 제공→파악 중→미제공, 확인 필요는 미제공과 같은 차례), 안 맞는 곳(검색 때만 나옴)은 뒤로. 다음은 가까운 순
+const GRANK={ok:0,prep:1,check:2,no:2}, rk=r=>(stOn(r)?0:3)+GRANK[r.c||'prep'], rankOf=it=>rk(it.gas!=null?it.p:(it.r||it));
 // 거리 기준점(2026-12-04): 내 위치를 알면 내 위치, 모르면 지도 중심. 가게를 눌러 지도가 그 가게로 옮겨 가도 기준점은 그대로(전엔 0m가 됨).
 // 직접 끌거나 확대·축소하면 다시 지도 중심
 let distFix=null;
@@ -1457,11 +1536,16 @@ renderList=function(){
   if(onlyGas&&sortGas==='price'){ const pv=i=>{const v=priceOf(DATA[i]);return v?v.v:1e9;}; items.sort((a,b)=>pv(a.gas)-pv(b.gas)||dist2(a.p,cy,cx)-dist2(b.p,cy,cx)); top=items.slice(0,LIMIT); }
   else top=topK(items,LIMIT,rankOf,it=>dist2(it.p||it,cy,cx));   // 켜진 칩(캐시백 제공 먼저) → 가까운 순. 보여줄 만큼만 골라 정렬
   const total=items.length, html=top.map(it=>it.gas!=null?gasRow(it.gas,cy,cx):itemRow(it,cy,cx)).join('');
+  const cu=curOn()[0], off=cu?` · <a href="#" id="cuOff">${cu.n} 끄기</a>`:'';   // 온누리를 켜서 하나도 안 남았을 때 바로 끌 수 있게
+  const nAll=()=>(gasOn()?DATA.filter(p=>visible(p)).length:0)+rowsActive().filter(stOn).length;   // 대전 전체에서 지금 조건에 맞는 곳 수
   if(!total&&part) list.innerHTML='<div class="empty">불러오는 중…</div>';
-  else if(!total&&local){ const all=(gasOn()?DATA.filter(p=>visible(p)).length:0)+rowsActive().filter(stOn).length;
-    list.innerHTML=`<div class="empty">이 지도 안에는 없어요${all?` · <a href="#" id="toAll">대전 전체에 ${all.toLocaleString()}곳</a>`:''}</div>`;
+  else if(!total&&cu&&cu.err) list.innerHTML=`<div class="empty">${cu.n} 정보를 못 불러왔어요${off}</div>`;
+  else if(!total&&cu&&(!local||!nAll())) list.innerHTML=`<div class="empty">고른 조건에 맞는 ${cu.n} ${onlyGas?'주유소·충전소가':'가게가'} 없어요${off}</div>`;
+  else if(!total&&local){ const all=nAll();
+    list.innerHTML=`<div class="empty">이 지도 안에는 ${cu?cu.n+' 가게가 ':''}없어요${all?` · <a href="#" id="toAll">대전 전체에 ${all.toLocaleString()}곳</a>`:''}</div>`;
     const a=document.getElementById('toAll'); if(a) a.addEventListener('click',ev=>{ ev.preventDefault(); state.scope='all'; savePref(); syncFilterUI(); renderList(); }); }
   else list.innerHTML=html+(total>LIMIT?'<button class="morebtn" id="moreL">더 보기</button>':'');
+  const co=document.getElementById('cuOff'); if(co) co.addEventListener('click',ev=>{ ev.preventDefault(); document.querySelector(`.chip.${cu.k}`).click(); });
   const mb=document.getElementById('moreL'); if(mb) mb.addEventListener('click',()=>{ LIMIT+=60; renderList(); });
   cnt.textContent=part?'불러오는 중…':`${total.toLocaleString()}곳 · ${onlyGas&&sortGas==='price'?'가격순':'가까운 순'}`; };
 async function renderSearch(list,cnt,cy,cx){ const q=state.q, my=++renderSearch.n;
@@ -1471,7 +1555,7 @@ async function renderSearch(list,cnt,cy,cx){ const q=state.q, my=++renderSearch.
   const A=[],B=[],C=[];
   for(const i in ROWS) for(const r of ROWS[i]){ if(!hitR(r)) continue; if(r.s.some(id=>S.has(id))) A.push({r}); else if(r.s.some(id=>selG.has(META.subs[id][0]))) B.push({r}); else C.push({r}); }
   // 주유소도 다른 업종처럼 캐시백 칩으로 거르지 않고 정렬에만 씀. 주유·충전을 안 골랐으면 유종 상관없이 이름으로
-  const gasQ=p=>{ const k=p.c, o=state[k]; state[k]=true; anyFuel=!gasOn(); try{ return visGas(p); } finally{ state[k]=o; anyFuel=false; } };
+  const gasQ=p=>{ anySt=true; anyFuel=!gasOn(); try{ return visGas(p); } finally{ anySt=anyFuel=false; } };
   DATA.forEach((p,i)=>{ if(!gasQ(p)) return; (gasOn()?A:C).push({gas:i,p}); });
   const own=it=>it.gas!=null?gasQ(it.p):hitR(it.r);   // 우리 검색에 나온 곳(지도 밖이라 목록에 안 보여도 '대전 전체'로 볼 수 있으니 포함)
   const ord=(x,n)=>topK(x,n,rankOf,it=>dist2(it.p||it.r,cy,cx));   // 켜진 칩 → 가까운 순, 보여줄 n개만
@@ -1534,7 +1618,7 @@ function bindAll(list){ list.querySelectorAll('.toAll').forEach(a=>a.addEventLis
 document.getElementById('q').addEventListener('input',()=>{ renderSearch.lim=null; });
 document.getElementById('list').addEventListener('click',ev=>{ const it=ev.target.closest('.item[data-r]'); if(!it) return; ev.stopImmediatePropagation();
   const [g,k]=it.dataset.r.split(':').map(Number); const r=ROWS[g]&&ROWS[g].find(x=>x.k===k); if(r) openRow(r,true); },true);
-// 검색하면 분류 접고 리스트를 캐시백 칩 아래까지 올림
+// 검색하면 분류 접고 리스트를 오른쪽 위 버튼 아래까지 올림
 const qEl=document.getElementById('q');
 qEl.addEventListener('focus',()=>{ collapse(); if(innerWidth<=820){ if(!panelEl().style.height) viewBot=panelEl().getBoundingClientRect().top-document.querySelector('.mapwrap').getBoundingClientRect().top; const st=document.querySelector('.status').getBoundingClientRect(); panelEl().style.height=(innerHeight-st.bottom-8)+'px'; panelEl().classList.remove('min'); document.body.classList.remove('min'); } });
 qEl.addEventListener('blur',()=>{ if(!qEl.value.trim()) panelEl().style.height=''; });
@@ -1548,7 +1632,7 @@ const _oc=openCard; openCard=function(i,pan){ holdRef(); collapse(); closeStack(
 function refresh(){ LIMIT=60; render(); }
 // 지도 준비되면: 주유 핀 바꾸기, 이동·확대 때 다시 그리기, 끌면 분류 접기
 (function wait(){ if(typeof map==='undefined'||!map||!markers.length) return setTimeout(wait,120);
-  ['ok','no','check'].forEach(c=>{ imgs[c]=gasPin(c); imgsBig[c]=gasPin(c,true); }); markers.forEach((m,i)=>m.setImage(imgFor(i)));
+  ['ok','no','check'].forEach(c=>{ imgs[c]=gasPin(c); imgsBig[c]=gasPin(c,true); CURS.forEach(u=>{ imgs[c+u.k]=gasPin(c,false,u.col); imgsBig[c+u.k]=gasPin(c,true,u.col); }); }); markers.forEach((m,i)=>m.setImage(imgFor(i)));
   K.event.addListener(map,'idle',()=>{ drawOdt(); if(state.q) renderList(); });   // 검색 중 지도를 옮기면 범위·가까운 순 다시
   K.event.addListener(map,'dragstart',()=>{ distFix=null; collapse(); closeStack(); });
   K.event.addListener(map,'zoom_changed',()=>{ distFix=null; });
@@ -1561,6 +1645,7 @@ function loadMeta(){ LD.meta=true; LD.err=false; LD.total=LD.done=0; LD.at=LD.dr
     const pc=document.getElementById('prepChip'); if(pc) pc.hidden=!!m.cb&&!(m.cbCount&&m.cbCount.prep>0);
     if(m.fake){ const b=document.createElement('div'); b.className='fakebar'; b.textContent='시험판 · 다른 업종 위치는 가짜예요'; document.querySelector('.status').appendChild(b); }
     const at=LD.at; ensure(wantG()).then(()=>soon(true)); LD.at=at; }).catch(()=>{ LD.meta=false; LD.err=true; ldShow(); if(map) render(); }); }
+CURS.forEach(curLoad);
 loadMeta();
 addEventListener('resize',fit);
 draw(); window.__ac={U,saveU};   // 시험용
