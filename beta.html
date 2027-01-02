@@ -578,7 +578,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `화폐 ${window.__solo&&__solo()?'온누리만':LC.n+(state['cu-onnuri']?'+온누리':'')}·검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 0102-1744`].join(' | ').slice(0,480); }
+    `화폐 ${window.__solo&&__solo()?'온누리만':LC.n+(state['cu-onnuri']?'+온누리':'')}·검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 0102-1911`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 async function vote(i,result,ops){
   const p=DATA[i], prev=lsGet('vote:'+p.ap);
@@ -854,12 +854,11 @@ function goMe(p,first){ const id=areaOf(p.coords.latitude,p.coords.longitude);
   me.done(); showMe(p,true); }
 async function locate(first){ if(!navigator.geolocation||locBusy) return; const btn=document.getElementById('loc'); locBusy=true; btn.classList.add('busy'); let moved=false;
   const done=()=>{ locBusy=false; btn.classList.remove('busy'); }, move=p=>{ lastPos=p; if(!moved){ moved=true; goMe(p,first); } else showMe(p,false); };
-  let st=''; try{ st=(await navigator.permissions.query({name:'geolocation'})).state; }catch(_){}
-  if(st==='denied'){ done(); return locHelp(first); }
+  let st=''; try{ st=(await navigator.permissions.query({name:'geolocation'})).state; }catch(_){}   // '막힘'이라고 해도 먼저 물어보고, 정말 안 될 때만 켜는 창(카카오톡 등 앱 안 브라우저는 거절한 적 없어도 '막힘'일 수 있음)
   if(lastPos&&Date.now()-lastPos.timestamp<600000) move(lastPos);
   if(!moved) navigator.geolocation.getCurrentPosition(move, ()=>{}, {enableHighAccuracy:false, maximumAge:600000, timeout:5000});
   navigator.geolocation.getCurrentPosition(p=>{ move(p); locNo=false; done(); },
-    err=>{ done(); if(moved) return; if(!err||err.code!==1) return toast('지금은 위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.'); if(locNo) return locHelp(first); locNo=true; if(!me.no()) toast('괜찮아요. 지도를 움직여서 볼 수 있어요.'); },
+    err=>{ done(); if(moved) return; if(!err||err.code!==1) return toast('지금은 위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.'); if(locNo||st==='denied') return locHelp(first); locNo=true; if(!me.no()) toast('괜찮아요. 지도를 움직여서 볼 수 있어요.'); },
     {enableHighAccuracy:true, maximumAge:30000, timeout:15000}); }
 document.getElementById('loc').addEventListener('click',()=>locate(FIRST));
 // 막아 둔 사람이 다시 눌렀을 때. 크롬 144부터는 <geolocation> 버튼을 누르면 막혀 있어도 브라우저가 다시 물어봐 줌(글자·아이콘은 브라우저가 정함). 없는 브라우저는 켜는 방법을 순서대로
