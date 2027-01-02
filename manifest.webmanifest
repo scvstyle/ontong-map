@@ -1,7 +1,7 @@
 {
   "name": "페이지 · 지역화폐 지도",
   "short_name": "페이지",
-  "description": "온통대전 캐시백 되는 가게를 지도에서 한눈에",
+  "description": "온통대전·여민전·온누리 되는 가게를 지도에서 한눈에",
   "lang": "ko",
   "start_url": "/?app=1",
   "scope": "/",
