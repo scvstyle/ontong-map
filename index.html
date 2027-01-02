@@ -55,7 +55,7 @@ if(!/^#ops-/.test(location.hash)){var cf=document.createElement('script');cf.def
   .modal{position:fixed;inset:0;z-index:50;background:rgba(15,20,25,.38);display:flex;align-items:center;justify-content:center}
   .modal[hidden]{display:none}
   .msheet{background:#fff;width:min(560px,100%);height:min(82vh,760px);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25)}
-  .mhead{display:flex;align-items:center;gap:8px;padding:14px 16px 4px} .mhead b{font-size:16px;flex:1}
+  .mhead{display:flex;align-items:center;gap:8px;padding:14px 16px 4px} .mhead>b{font-size:16px;white-space:nowrap} .mhead .mx{margin-left:auto;flex:none}
   .mx{border:0;background:#eef0f2;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:30px;cursor:pointer;color:var(--sub);padding:0}
   .mdesc{padding:0 16px 10px;font-size:12px;color:var(--sub);line-height:1.5}
   .mwhy{margin:2px 16px 10px;padding:7px 11px;border-radius:10px;background:#fff;border:1px solid #E3E8E6;color:#2f5f58;font-size:12.5px;line-height:1.4} .mwhy b{color:#A87400;font-weight:800;font-size:13.5px;margin-right:6px;letter-spacing:.2px} .mwhy b span{color:#0B6F63}
@@ -367,6 +367,7 @@ body.big .bnc dl div{font-size:14.5px} body.big .bnc p,body.big .bnf{font-size:1
 .pill{gap:7px} .pill h1.brand>i{display:none} .pill h1.brand>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .lcb{display:inline-flex;align-items:center;gap:3px;border:0;border-radius:999px;background:#E4F3F0;color:#0B6F63;font:800 13.5px Pretendard Variable,Pretendard,sans-serif;letter-spacing:-.2px;padding:5px 8px 5px 11px;cursor:pointer;white-space:nowrap}
 .lcb svg{width:15px;height:15px;margin-top:1px} body.big .lcb{font-size:15px;padding:6px 9px 6px 12px}
+.mhead .lcb{margin-left:2px} .mhead .lcb[hidden]{display:none} @media(max-width:345px){.mhead{gap:6px} .mhead>b{font-size:14.5px}}
 @media(max-width:345px){.pill h1.brand b{display:none}}   /* 아주 좁은 폰: 아이콘 + 화폐 이름 + i */
 .status .chip.chk.on{background:#7A5AE0;border-color:#7A5AE0}
 .lcd .mapch button .lca{width:auto;min-width:34px;height:24px;border-radius:7px;padding:0 7px;background:#E4F3F0;color:#0B6F63;font:800 12px/24px Pretendard Variable,Pretendard,sans-serif;text-align:center;font-style:normal;box-sizing:border-box}
@@ -422,7 +423,7 @@ body.big .fst{font-size:14px} body.big .fst button{font-size:13.5px}
 <div class="modal" id="modal" hidden><div class="msheet" role="dialog" aria-label="안내">
   <div class="mhead"><b>페이지 · 지역화폐 지도</b><button class="mx" aria-label="닫기">×</button></div>
   <div class="mwhy"><b>PAY<span>地</span></b> 페이(Pay) 되는 곳(地)을 한 페이지에</div>
-  <div class="mdesc" id="mdesc">지역화폐와 온누리 가맹점을 모은 참고용 지도예요.</div>
+  <div class="mdesc" id="mdesc">지역화폐와 온누리 가맹점을 모은 지도예요.</div>
   <div class="mtabs"><button data-t="notice">공지사항</button><button data-t="board">자유게시판</button><button data-t="talk">운영자에게 말하기</button></div>
   <div class="mbody" id="mbody"></div>
   <div class="mfoots"><button id="guideBtn">이용 안내</button><a href="/about/" target="_blank" rel="noopener" title="새 탭에서 열려요">페이지 소개<i class="ext" aria-label="새 탭">↗</i></a><a href="/guide/" target="_blank" rel="noopener" title="새 탭에서 열려요">사용법<i class="ext" aria-label="새 탭">↗</i></a></div>
@@ -578,7 +579,7 @@ function reportMeta(dlgSec){ const n=(+lsGet('repn')||0)+1; lsSet('repn',String(
     `기기 ${DEV}(첫 방문 ${lsGet('dev0')||'?'}·방문 ${lsGet('visits')||1}회·이 기기 제보 ${n}번째)`,
     envInfo(),
     `정보창 연 곳 ${openSrc||'?'}·연 뒤 ${sec}초에 누름·확인창 ${dlgSec!=null?dlgSec.toFixed(1)+'초':'없음'}`,
-    `화폐 ${window.__solo&&__solo()?'온누리만':LC.n+(state['cu-onnuri']?'+온누리':'')}·검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 0102-1924`].join(' | ').slice(0,480); }
+    `화폐 ${window.__solo&&__solo()?'온누리만':LC.n+(state['cu-onnuri']?'+온누리':'')}·검색 ${state.q?'중':'안 함'}·내 위치 ${typeof lastPos!=='undefined'&&lastPos?'켜짐':'꺼짐'}·지도 ${MAPV==='naver'?'네이버':'카카오'} L${map?map.getLevel():'?'}·판 0102-2044`].join(' | ').slice(0,480); }
 // 실수로 누르는 걸 막으려고, 이용자 제보는 한 번 더 물어보고 보내요(운영자 버튼은 바로)
 async function vote(i,result,ops){
   const p=DATA[i], prev=lsGet('vote:'+p.ap);
@@ -615,7 +616,7 @@ const won = v => v.toLocaleString('ko-KR');
 // 고른 유종 가격만 비교해요(LPG와 휘발유를 섞어 줄 세우지 않게)
 function priceOf(p){ const s=p.o&&PR[p.o]; const k=state.fuel; const v=s&&s.p&&s.p[k]; return v?{k,v}:null; }
 const when = u => { const m=String(u).match(/\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/); return m?`${+m[1]}/${+m[2]} ${m[3]}`:''; };
-function loadPrices(){ fetch('prices.json?t='+Math.floor(Date.now()/600000)).then(r=>r.ok?r.json():null).then(j=>{ if(!j) return; PR=j.st||{}; PU=j.updated||''; render(); }).catch(()=>{}); }
+function loadPrices(){ fetch('prices.json?t='+Math.floor(Date.now()/600000)).then(r=>r.ok?r.json():null).then(j=>{ if(!j) return; PR=j.st||{}; PU=j.updated||''; render(); descFill(); }).catch(()=>{}); }
 const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 작은 점(누르는 범위는 28px). 선택한 곳은 크게
 function dotSvg(color,big){
@@ -743,7 +744,7 @@ function fitCard(){ const c=document.querySelector('.card'); if(!c||!map.panBy) 
   let dx=0, dy=0; if(r.top<top||r.height>bot-top) dy=r.top-top; else if(r.bottom>bot) dy=r.bottom-bot;   // 카드가 공간보다 크면 위(상호·닫기)를 우선 보이게
   if(r.left<mw.left+8) dx=r.left-mw.left-8; else if(r.right>mw.right-8) dx=r.right-mw.right+8;
   if(dx||dy) map.panBy(dx,dy); }
-function infoHtml(){ return `<b>온통대전 캐시백 정보를 모은 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요.<br>가맹점 자료 기준 2026-11-18${PU?` · 가격: 오피넷 ${esc(when(PU))}`:''}${FORM?`<br><a href="${reportUrl()}" target="_blank" rel="noopener">정보 제보하기</a>`:''}`; }
+function infoHtml(){ return `<b>온통대전 캐시백 정보를 모은 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요.<br>가맹점 자료 기준 2026-11-18${PU?` · 가격: 오피넷 ${esc(when(PU))}`:''}${FORM?`<br><a href="${reportUrl()}" target="_blank" rel="noopener">정보 제보하기</a>`:''}`; }
 function openCard(i, pan){ userTouched=true; openSrc=nextSrc||(pan?'목록':'지도'); nextSrc=''; openAt=Date.now();
   const p=DATA[i];
   hideCard(); closeInfo();
@@ -1045,7 +1046,9 @@ async function renderModal(top){ const b=document.getElementById('mbody'); const
   if(mtab==='board') b.innerHTML = await boardHtml().catch(()=>netBox('게시판을 열','refresh'));
   if(mtab==='talk'&&NET.bad>NET.ok&&!(await canSend())&&mtab==='talk'&&!draft.talkText) b.innerHTML = netBox('','talkretry');   // 막힌 네트워크면 쓰기 전에 알림
   for(const k in draft){ const e=document.getElementById(k); if(e&&!e.value) e.value=draft[k]; }
-  b.scrollTop=keep; document.getElementById('mdesc').innerHTML=`<b style="color:var(--ink)">${soloOn()?'전국':LC.cash?LC.n+' 캐시백과':LC.n+'과'} 온누리 가맹점을 모은 참고용 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요. 가맹점 자료 기준 ${soloOn()?curDates().replace(/^ · /,''):LC.date+curDates()}${PU&&!soloOn()?` · 가격 오피넷 ${esc(when(PU))}`:''}`; }
+  b.scrollTop=keep; descFill(); }
+// 가격·온누리 자료가 안내창보다 늦게 올 수 있어(화폐를 바꾸고 다시 열 때) 자료가 오면 다시 씀
+function descFill(){ document.getElementById('mdesc').innerHTML=`<b style="color:var(--ink)">${soloOn()?'전국':LC.cash?LC.n+' 캐시백과':LC.n+'과'} 온누리 가맹점을 모은 지도예요.</b> 결제 전 앱에서 한 번 더 확인하세요. 가맹점 자료 기준 ${soloOn()?curDates().replace(/^ · /,''):LC.date+curDates()}${PU&&!soloOn()?` · 가격 오피넷 ${esc(when(PU))}`:''}`; }
 function openModal(tab){ mtab=tab||(markNoticeDot()?'notice':(mtab||'notice')); bv.post=null; bv.replyTo=null; document.getElementById('modal').hidden=false; closeCard(); renderModal(true); }
 function closeModal(){ document.getElementById('modal').hidden=true; }
 document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal'||e.target.closest('.mx')) return closeModal();
@@ -1374,9 +1377,13 @@ if(!PREF_KEYS.includes('prep')) PREF_KEYS.push('prep');
   box.addEventListener('click',()=>{ soSwap(); lcAsk&&lcAsk(); render(); }); }
 // ---- 지역화폐 고르기(2027-01-02, 사용자 결정): 왼쪽 위 사이트 이름 옆('지역화폐 지도' 글자 자리). 화폐 종류만 바꿈, 켜고 끄기는 오른쪽 버튼. 누르면 고르는 창. 지도가 다른 화폐의 지역으로 가면 목록 창 위에서 바꿀지 물음 ----
 { const b=document.createElement('button'); b.className='lcb'; b.id='lcb'; b.setAttribute('aria-label','지역화폐 바꾸기'); b.innerHTML=`<b>${LC.n}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`; document.getElementById('infoBtn').before(b);
-  b.addEventListener('click',ev=>{ ev.stopPropagation(); closeCard(); const d=document.createElement('div'); d.className='dlg lcd';
+  // i 안내창 제목 옆에도 같은 버튼(2027-01-02, 사용자 요청). 바꾸면 안내창을 보던 탭 그대로 다시 엶. 온누리만 볼 때는 안내 내용이 화폐와 상관없어 숨김
+  const b2=b.cloneNode(true); b2.id='lcb2'; document.querySelector('.mhead>b').after(b2); document.getElementById('infoBtn').addEventListener('click',()=>{ b2.hidden=solo(); });
+  const keepInfo=()=>{ const v=k=>(document.getElementById(k)||{}).value||''; try{ sessionStorage.setItem('minfo',JSON.stringify({t:mtab,talkText:v('talkText'),postText:v('postText')})); }catch(_){} };
+  const pick=ev=>{ const info=ev.currentTarget===b2; ev.stopPropagation(); closeCard(); const d=document.createElement('div'); d.className='dlg lcd';
     d.innerHTML=`<div><b>어느 지역화폐로 볼까요?</b><div class="mapch">${LCS.map(c=>`<button data-v="${c.id}"${c===LC?' class="on"':''}><i class="lca">${c.area}</i><span class="sp">${c.n}</span>${c===LC?'<small>보는 중</small>':''}</button>`).join('')}</div></div>`;
-    d.addEventListener('click',x=>{ const t=x.target.closest('button[data-v]'); if(t){ d.remove(); me.done(); if(t.dataset.v!==LC.id) setLC(t.dataset.v); } else if(x.target===d) d.remove(); }); document.body.appendChild(d); }); }
+    d.addEventListener('click',x=>{ const t=x.target.closest('button[data-v]'); if(t){ d.remove(); me.done(); if(t.dataset.v!==LC.id){ if(info) keepInfo(); setLC(t.dataset.v); } } else if(x.target===d) d.remove(); }); document.body.appendChild(d); }; b.addEventListener('click',pick); b2.addEventListener('click',pick);
+  let o=null; try{ o=JSON.parse(sessionStorage.getItem('minfo')); sessionStorage.removeItem('minfo'); }catch(_){} if(o) setTimeout(()=>{ b2.hidden=solo(); openModal(o.t); bnFill(); setTimeout(descFill,1500); setTimeout(descFill,4000); (function w(n){ const k=o.postText?'postText':'talkText', x=document.getElementById(k); if(!o[k]) return; if(x){ if(!x.value) x.value=o[k]; } else if(n) setTimeout(()=>w(n-1),200); })(25); },0); }
 const lcA=document.createElement('div'); lcA.className='lcask'; lcA.hidden=true; document.getElementById('grip').after(lcA);
 function lcAsk(){ if(!map) return; const [y,x]=viewCtr(), id=map.getLevel()<=9&&fst.hidden&&(!solo()||autoPrev)?areaOf(y,x):null, c=id&&(id!==LC.id||autoPrev)&&LCS.find(v=>v.id===id); if(!c){ if(!lcA.hidden){ lcA.hidden=true; lcA._id=''; } return; }
   if(lcA._id!==id){ lcA._id=id; lcA.innerHTML=`<span>여기는 <b>${c.area}</b>이에요</span><button>${c.n}으로 보기</button>`; lcA.lastChild.onclick=ev=>{ ev.stopPropagation(); if(id===LC.id) me.back(); else { me.back(); setLC(id,true); } }; } lcA.hidden=false; }
